@@ -1,0 +1,65 @@
+name: zalo-auto-tutor-g5
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tutor_migrator
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in infrastructure/.env}
+      POSTGRES_DB: ${DB_NAME:-tutor_dev}
+      TUTOR_APP_PASSWORD: ${TUTOR_APP_PASSWORD:?Set TUTOR_APP_PASSWORD in infrastructure/.env}
+    ports: ["127.0.0.1:${DB_PORT:-55432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/01-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tutor_migrator -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    profiles: ["backend"]
+    build: {context: ./apps/api, target: migrator}
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://tutor_migrator:${POSTGRES_PASSWORD}@db:5432/${DB_NAME:-tutor_dev}
+    command: ["npm", "run", "migrate"]
+  api:
+    profiles: ["backend"]
+    build: {context: ./apps/api, target: runtime}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      APP_ENV: development
+      HOST: 0.0.0.0
+      CONTAINER_INTERNAL: 'true'
+      PORT: '3000'
+      DATABASE_URL: postgresql://tutor_app:${TUTOR_APP_PASSWORD}@db:5432/${DB_NAME:-tutor_dev}?schema=public&connection_limit=5&pool_timeout=2&connect_timeout=2
+      EXTERNAL_ACTIONS: 'false'
+      DOCS_ENABLED: 'false'
+    ports: ["127.0.0.1:${API_PORT:-3000}:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+    init: true
+    security_opt: ["no-new-privileges:true"]
+  worker:
+    profiles: ["worker"]
+    build: {context: ./apps/api, target: runtime}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://tutor_app:${TUTOR_APP_PASSWORD}@db:5432/${DB_NAME:-tutor_dev}?schema=public&connection_limit=5&pool_timeout=2&connect_timeout=2
+      EXTERNAL_ACTIONS: 'false'
+      DOCS_ENABLED: 'false'
+      WORKER_OWNER_ID: ${WORKER_OWNER_ID:-}
+      WORKER_WORKSPACE_ID: ${WORKER_WORKSPACE_ID:-}
+    command: ["node", "dist/worker-main.js"]
+    restart: "on-failure:5"
+    init: true
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  pgdata:

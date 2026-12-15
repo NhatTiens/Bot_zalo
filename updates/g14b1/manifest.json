@@ -1,0 +1,58 @@
+{
+  "apps/api/prisma/migrations/20261210150000_billing_sandbox/migration.sql": {
+    "base": null,
+    "sha256": "916fd861cef3b0165ff204dd9a21f1697a693cb935534002a012b2ef00203058"
+  },
+  "apps/api/src/app.module.ts": {
+    "base": "a1a50511fe82ab5e79b2ce8baeabb527a5b97e0b4e4e5b27ae18dad502ebc10c",
+    "sha256": "e19905070bd83fe96ee4c6ce28092e3b5f20acdb075dc624efe0a39552397576"
+  },
+  "apps/api/src/billing/billing.controller.ts": {
+    "base": null,
+    "sha256": "2281d85b79ec2655d1257bf9e02b991ab99ee4c0b2b1d5a9478a8daf3ed13328"
+  },
+  "apps/api/src/billing/package.json": {
+    "base": null,
+    "sha256": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035"
+  },
+  "apps/api/src/billing/rules.ts": {
+    "base": null,
+    "sha256": "3e6c3f9e014a12f4c505b6a530fab57564e51fff063025ea711829f11bf18331"
+  },
+  "apps/api/src/database/prisma.service.ts": {
+    "base": "94dd8762f682d2305714479444b9dc1098e55e707f13c2b2aa8ec857d7f13cb0",
+    "sha256": "d175267f881b72b0dd44c0c0abf81182a9e08b4817ddd317906f54bdbfaf4a74"
+  },
+  "apps/api/test/billing.test.cjs": {
+    "base": null,
+    "sha256": "a70e01830d8ff7a756b805d575fa524537f2c433e4f91e8efda788c3c143b07b"
+  },
+  "apps/mobile/lib/ui/billing_panel.dart": {
+    "base": null,
+    "sha256": "77c744f684d09f04799cb95d7d22a829dacd8a204a9dd52109cad2cbb8ad97ec"
+  },
+  "apps/mobile/lib/ui/home.dart": {
+    "base": "1e09f4619435d36a3190b3a02f8cce447e74b81a3869ef6d1a4e227179c8a624",
+    "sha256": "dbe44e1d73d264f1698bddf4bb0d927c298e29c3642992e149990c8ecb7e6a54"
+  },
+  "apps/mobile/test/g14_billing_test.dart": {
+    "base": null,
+    "sha256": "46aec9ddafce51b7d92e5951365d7f1a2f64cb670cdc083191ceadafa390d17e"
+  },
+  "docs/G14B1/README.md": {
+    "base": null,
+    "sha256": "1a55d4791e95d63592a38d27ed97c94a871a7085534b3ba0f729000660cc12f4"
+  },
+  "scripts/billing-pilot.mjs": {
+    "base": null,
+    "sha256": "da3574cd65ad3fb869f12f50873a788050c62da4988d25a22611cbeb9b2338ca"
+  },
+  "scripts/test-g14b1.ps1": {
+    "base": null,
+    "sha256": "7e8321676444025a1060e2a6a75f35a4de1f977e2018b3888fbe5f93556ff7e5"
+  },
+  "tests/g14b-billing.test.mjs": {
+    "base": null,
+    "sha256": "a1866868cc230dc832ff130963b31c18ace2d153d110833c776ca6541506d579"
+  }
+}

@@ -1,0 +1,555 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+model User {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  emailNormalized String    @unique @map("email_normalized")
+  passwordHash    String    @map("password_hash")
+  status          String    @default("PENDING")
+  verifiedAt      DateTime? @map("verified_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  sessions        Session[]
+  workspaces      Workspace[]
+  memberships     Membership[]
+  challenges AuthChallenge[]
+  privacyRequests PrivacyRequest[]
+  identityAudit IdentityAudit[]
+  @@map("users")
+}
+model Session {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  refreshHash String    @unique @map("refresh_hash")
+  accessHash String? @unique @map("access_hash")
+  accessExpiresAt DateTime? @map("access_expires_at") @db.Timestamptz(3)
+  rotatedAt DateTime? @map("rotated_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  deviceLabel String @default("Unknown device") @map("device_label")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
+  familyId    String    @map("family_id") @db.Uuid
+  user        User      @relation(fields:[userId], references:[id], onDelete:Restrict)
+  @@index([userId,familyId])
+  @@map("sessions")
+}
+model Workspace {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind        String
+  name        String @default("Workspace")
+  ownerUserId String @map("owner_user_id") @db.Uuid
+  status      String @default("ACTIVE")
+  version     Int    @default(1)
+  owner       User @relation(fields:[ownerUserId],references:[id],onDelete:Restrict)
+  memberships Membership[]
+  keys IdempotencyKey[]
+  auditLogs AuditLog[]
+  profile TutorProfile?
+  students Student[]
+  classes TeachingClass[]
+  calendarBusy CalendarBusy[]
+  calendarReservations CalendarReservation[]
+ financeCloses FinanceClose[]
+  botConfig BotConfig?
+  botDecisions BotDecision[]
+  applications TutorApplication[]
+  workerControl WorkerControl?
+  workerJobs WorkerJob[]
+  recruitments Recruitment[]
+  organizationProfile OrganizationProfile?
+  @@index([ownerUserId])
+  @@map("workspaces")
+}
+model Membership {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  userId      String @map("user_id") @db.Uuid
+  role        String
+  status      String @default("ACTIVE")
+  version     Int @default(1)
+  workspace   Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+  user        User @relation(fields:[userId],references:[id],onDelete:Restrict)
+  keys IdempotencyKey[]
+  auditLogs AuditLog[]
+  recruitmentFeeEntries RecruitmentFeeEntry[]
+  @@unique([workspaceId,id])
+  @@unique([workspaceId,userId])
+  @@index([userId])
+  @@map("memberships")
+}
+model IdempotencyKey {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  actorId     String @map("actor_id") @db.Uuid
+  route       String
+  key         String
+  requestHash String @map("request_hash")
+  resultRef   String? @map("result_ref")
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+  workspace   Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+  actor Membership @relation(fields:[workspaceId,actorId],references:[workspaceId,userId],onDelete:Restrict)
+  @@unique([workspaceId,id])
+  @@unique([workspaceId,actorId,route,key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
+}
+model AuditLog {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId  String @map("workspace_id") @db.Uuid
+  actorId      String @map("actor_id") @db.Uuid
+  action       String
+  resourceType String @map("resource_type")
+  resourceId   String? @map("resource_id")
+  result       String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  workspace    Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+  actor Membership @relation(fields:[workspaceId,actorId],references:[workspaceId,userId],onDelete:Restrict)
+  @@unique([workspaceId,id])
+  @@index([workspaceId,createdAt])
+  @@map("audit_logs")
+}
+
+model AuthChallenge {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ userId String @map("user_id") @db.Uuid
+ kind String
+ tokenHash String @unique @map("token_hash")
+ expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+ consumedAt DateTime? @map("consumed_at") @db.Timestamptz(3)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@index([userId,kind])
+ @@map("auth_challenges")
+}
+model PrivacyRequest {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ userId String @map("user_id") @db.Uuid
+ kind String
+ state String @default("QUEUED")
+ key String
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@unique([userId,key])
+ @@map("privacy_requests")
+}
+model IdentityAudit {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ userId String @map("user_id") @db.Uuid
+ action String
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ user User @relation(fields:[userId],references:[id],onDelete:Restrict)
+ @@index([userId,createdAt])
+ @@map("identity_audit")
+}
+
+model TutorProfile {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @unique @map("workspace_id") @db.Uuid
+ subjects String[] @default([])
+ gradeLevels String[] @default([]) @map("grade_levels")
+ qualifications String[] @default([])
+ gapMinutes Int @default(30) @map("gap_minutes")
+ includeMakeupsInMatching Boolean @default(false) @map("include_makeups_in_matching")
+ timezone String @default("Asia/Ho_Chi_Minh")
+ experienceYears Int @default(0) @map("experience_years")
+ teachingModes String[] @default([]) @map("teaching_modes")
+ areas String[] @default([])
+ version Int @default(1)
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ @@unique([workspaceId,id])
+ @@map("profiles")
+}
+model Student {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ alias String
+ guardianAlias String? @map("guardian_alias")
+ guardianContactCiphertext String? @map("guardian_contact_ciphertext")
+ status String @default("ACTIVE")
+ version Int @default(1)
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ classes TeachingClass[]
+ @@unique([workspaceId,id])
+ @@index([workspaceId,status,id])
+ @@map("students")
+}
+model TeachingClass {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ studentId String @map("student_id") @db.Uuid
+ name String
+ startDate DateTime @map("start_date") @db.Date
+ status String @default("ACTIVE")
+ version Int @default(1)
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ student Student @relation(fields:[workspaceId,studentId],references:[workspaceId,id],onDelete:Restrict)
+ revisions ClassRevision[]
+ statusEvents ClassStatusEvent[]
+ calendarRules CalendarRule[]
+ calendarExceptions CalendarException[]
+ financeInvoices FinanceInvoice[]
+ financeEntries FinanceEntry[]
+ financePackages FinancePackage[]
+ applications TutorApplication[]
+ @@unique([workspaceId,id])
+ @@index([workspaceId,status,id])
+ @@index([workspaceId,studentId])
+ @@map("classes")
+}
+model ClassRevision {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ classId String @map("class_id") @db.Uuid
+ effectiveFrom DateTime @map("effective_from") @db.Date
+ effectiveTo DateTime? @map("effective_to") @db.Date
+ priceVnd BigInt @map("price_vnd")
+ billingPolicy String @map("billing_policy")
+ version Int @default(1)
+ teachingClass TeachingClass @relation(fields:[workspaceId,classId],references:[workspaceId,id],onDelete:Restrict)
+ @@unique([workspaceId,id])
+ financeInvoices FinanceInvoice[]
+ @@unique([workspaceId,classId,id])
+ @@unique([workspaceId,classId,effectiveFrom])
+ @@map("class_revisions")
+}
+model ClassStatusEvent {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ classId String @map("class_id") @db.Uuid
+ status String
+ effectiveDate DateTime @map("effective_date") @db.Date
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ classVersion Int @map("class_version")
+ teachingClass TeachingClass @relation(fields:[workspaceId,classId],references:[workspaceId,id],onDelete:Restrict)
+ @@unique([workspaceId,id])
+ @@unique([workspaceId,classId,classVersion])
+ @@map("class_status_events")
+}
+
+model CalendarRule {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ classId String @map("class_id") @db.Uuid
+ effectiveFrom DateTime @map("effective_from") @db.Date
+ slots Json
+ teachingClass TeachingClass @relation(fields:[workspaceId,classId],references:[workspaceId,id],onDelete:Restrict)
+ @@unique([workspaceId,id])
+ @@unique([workspaceId,classId,effectiveFrom])
+ @@map("calendar_rules")
+}
+model CalendarBusy {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ fromDate DateTime @map("from_date") @db.Date
+ untilDate DateTime @map("until_date") @db.Date
+ weekdays Int[]
+ startMinute Int @map("start_minute")
+ endMinute Int @map("end_minute")
+ label String
+ cancelled Boolean @default(false)
+ version Int @default(1)
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ @@unique([workspaceId,id])
+ @@index([workspaceId,fromDate,untilDate])
+ @@map("calendar_busy")
+}
+model CalendarException {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ classId String @map("class_id") @db.Uuid
+ originalDate DateTime @map("original_date") @db.Date
+ originalStart Int @map("original_start")
+ status String
+ makeupDate DateTime? @map("makeup_date") @db.Date
+ makeupStart Int? @map("makeup_start")
+ makeupEnd Int? @map("makeup_end")
+ makeupStatus String? @map("makeup_status")
+ version Int @default(1)
+ teachingClass TeachingClass @relation(fields:[workspaceId,classId],references:[workspaceId,id],onDelete:Restrict)
+ @@unique([workspaceId,id])
+ @@unique([workspaceId,classId,originalDate,originalStart])
+ @@map("calendar_exceptions")
+}
+model CalendarReservation {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ slots Json
+ expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+ status String @default("ACTIVE")
+ version Int @default(1)
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ @@unique([workspaceId,id])
+ application TutorApplication?
+ @@index([workspaceId,status,expiresAt])
+ @@map("calendar_reservations")
+}
+
+model FinanceInvoice {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ classId String @map("class_id") @db.Uuid
+ revisionId String @map("revision_id") @db.Uuid
+ period String @db.VarChar(7)
+ obligationKey String @map("obligation_key")
+ kind String
+ originalKey String? @map("original_key")
+ amountVnd BigInt @map("amount_vnd")
+ priceVnd BigInt @map("price_vnd")
+ policy String
+ durationMinutes Int? @map("duration_minutes")
+ dueDate DateTime @map("due_date") @db.Date
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ teachingClass TeachingClass @relation(fields:[workspaceId,classId],references:[workspaceId,id],onDelete:Restrict)
+ revision ClassRevision @relation(fields:[workspaceId,classId,revisionId],references:[workspaceId,classId,id],onDelete:Restrict)
+ allocations FinanceAllocation[]
+ package FinancePackage?
+ @@unique([workspaceId,classId,id])
+ @@unique([workspaceId,classId,obligationKey])
+ @@index([workspaceId,period])
+ @@map("finance_invoices")
+}
+model FinanceEntry {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ classId String @map("class_id") @db.Uuid
+ kind String
+ amountVnd BigInt @map("amount_vnd")
+ occurredOn DateTime @map("occurred_on") @db.Date
+ reversesId String? @map("reverses_id") @db.Uuid
+ reason String?
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ teachingClass TeachingClass @relation(fields:[workspaceId,classId],references:[workspaceId,id],onDelete:Restrict)
+ reverses FinanceEntry? @relation("FinanceReversal",fields:[workspaceId,classId,reversesId],references:[workspaceId,classId,id],onDelete:Restrict)
+ reversals FinanceEntry[] @relation("FinanceReversal")
+ allocations FinanceAllocation[]
+ applications TutorApplication[]
+ @@unique([workspaceId,classId,id])
+ @@index([workspaceId,occurredOn])
+ @@index([workspaceId,classId,reversesId])
+ @@map("finance_entries")
+}
+model FinanceAllocation {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ classId String @map("class_id") @db.Uuid
+ entryId String @map("entry_id") @db.Uuid
+ invoiceId String @map("invoice_id") @db.Uuid
+ kind String
+ amountVnd BigInt @map("amount_vnd")
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ entry FinanceEntry @relation(fields:[workspaceId,classId,entryId],references:[workspaceId,classId,id],onDelete:Restrict)
+ invoice FinanceInvoice @relation(fields:[workspaceId,classId,invoiceId],references:[workspaceId,classId,id],onDelete:Restrict)
+ @@index([workspaceId,classId,entryId])
+ @@index([workspaceId,classId,invoiceId])
+ @@map("finance_allocations")
+}
+
+model FinanceClose {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ period String @db.VarChar(7)
+ snapshot Json
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ @@unique([workspaceId,period])
+ @@map("finance_closes")
+}
+model FinancePackage {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ classId String @map("class_id") @db.Uuid
+ invoiceId String @map("invoice_id") @db.Uuid
+ startsOn DateTime @map("starts_on") @db.Date
+ expiresOn DateTime @map("expires_on") @db.Date
+ sessions Int
+ version Int @default(1)
+ cancelled Boolean @default(false)
+ teachingClass TeachingClass @relation(fields:[workspaceId,classId],references:[workspaceId,id],onDelete:Restrict)
+ invoice FinanceInvoice @relation(fields:[workspaceId,classId,invoiceId],references:[workspaceId,classId,id],onDelete:Restrict)
+ uses FinancePackageUse[]
+ @@unique([workspaceId,classId,id])
+ @@unique([workspaceId,classId,invoiceId])
+ @@map("finance_packages")
+}
+model FinancePackageUse {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ classId String @map("class_id") @db.Uuid
+ packageId String @map("package_id") @db.Uuid
+ originalKey String @map("original_key")
+ actualDate DateTime @map("actual_date") @db.Date
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ package FinancePackage @relation(fields:[workspaceId,classId,packageId],references:[workspaceId,classId,id],onDelete:Restrict)
+ @@unique([workspaceId,classId,originalKey])
+ @@index([workspaceId,classId,packageId])
+ @@map("finance_package_uses")
+}
+
+model BotConfig {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String @unique @map("workspace_id") @db.Uuid
+  settings Json
+  version Int @default(1)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+  @@map("bot_configs")
+}
+model BotDecision {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  fingerprint String
+  status String
+  details Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+  @@unique([workspaceId,fingerprint])
+  @@index([workspaceId,id])
+  @@map("bot_decisions")
+}
+
+model TutorApplication {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ fingerprint String
+ source Json
+ terms Json
+ reservationId String @map("reservation_id") @db.Uuid
+ status String @default("WAITING")
+ version Int @default(1)
+ classId String? @map("class_id") @db.Uuid
+ feeEntryId String? @map("fee_entry_id") @db.Uuid
+ estimate Json?
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ reservation CalendarReservation @relation(fields:[workspaceId,reservationId],references:[workspaceId,id],onDelete:Restrict)
+ teachingClass TeachingClass? @relation(fields:[workspaceId,classId],references:[workspaceId,id],onDelete:Restrict)
+ feeEntry FinanceEntry? @relation(fields:[workspaceId,classId,feeEntryId],references:[workspaceId,classId,id],onDelete:Restrict)
+ @@unique([workspaceId,id])
+ @@unique([workspaceId,fingerprint])
+ @@unique([workspaceId,reservationId])
+ @@index([workspaceId,classId])
+ @@map("tutor_applications")
+}
+
+model WorkerControl {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @unique @map("workspace_id") @db.Uuid
+ enabled Boolean @default(false)
+ version Int @default(1)
+ heartbeatAt DateTime? @map("heartbeat_at") @db.Timestamptz(3)
+ pushDeviceId String? @map("push_device_id") @db.Uuid
+ pushTokenCiphertext String? @map("push_token_ciphertext")
+ pushTokenHash String? @unique @map("push_token_hash")
+ pushFamilyId String? @map("push_family_id") @db.Uuid
+ pushPlatform String? @map("push_platform")
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ @@map("worker_controls")
+}
+model WorkerJob {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ fingerprint String
+ digest String
+ sourceKind String @default("MANUAL_IMPORT") @map("source_kind")
+ sourceGroup String @map("source_group")
+ sourceSender String @map("source_sender")
+ message String?
+ status String @default("PENDING")
+ attempts Int @default(0)
+ availableAt DateTime @map("available_at") @db.Timestamptz(3)
+ expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+ leaseToken String? @map("lease_token") @db.Uuid
+ leaseUntil DateTime? @map("lease_until") @db.Timestamptz(3)
+ reason String?
+ result Json @default("[]")
+ notificationCount Int @default(0) @map("notification_count")
+ pushState String @default("NONE") @map("push_state")
+ pushTargetId String? @map("push_target_id") @db.Uuid
+ pushAt DateTime? @map("push_at") @db.Timestamptz(3)
+ readAt DateTime? @map("read_at") @db.Timestamptz(3)
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ @@unique([workspaceId,fingerprint])
+ @@index([workspaceId,status,availableAt])
+ @@index([workspaceId,id])
+ @@index([workspaceId,pushState,pushAt],map:"worker_jobs_push_idx")
+ @@map("worker_jobs")
+}
+
+model Recruitment {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  code String
+  title String
+  terms Json
+  status String @default("DRAFT")
+  version Int @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+  applicants RecruitmentApplicant[]
+  assignments RecruitmentAssignment[]
+  @@unique([workspaceId,id])
+  @@unique([workspaceId,code])
+  @@map("recruitments")
+}
+model RecruitmentApplicant {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  recruitmentId String @map("recruitment_id") @db.Uuid
+  sourceRef String @map("source_ref")
+  alias String
+  details Json
+  status String @default("APPLIED")
+  version Int @default(1)
+  consentAt DateTime @default(now()) @map("consent_at") @db.Timestamptz(3)
+  redactedAt DateTime? @map("redacted_at") @db.Timestamptz(3)
+  cvSummary Json @default("{}") @map("cv_summary")
+  cvConsentAt DateTime? @map("cv_consent_at") @db.Timestamptz(3)
+  recruitment Recruitment @relation(fields:[workspaceId,recruitmentId],references:[workspaceId,id],onDelete:Restrict)
+  assignments RecruitmentAssignment[]
+  @@unique([workspaceId,recruitmentId,id])
+  @@unique([workspaceId,recruitmentId,sourceRef])
+  @@map("recruitment_applicants")
+}
+model RecruitmentAssignment {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workspaceId String @map("workspace_id") @db.Uuid
+  recruitmentId String @map("recruitment_id") @db.Uuid
+  applicantId String @map("applicant_id") @db.Uuid
+  feeVnd Int @map("fee_vnd")
+  netFeeVnd Int @default(0) @map("net_fee_vnd")
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  feeReceivedAt DateTime? @map("fee_received_at") @db.Timestamptz(3)
+  recruitment Recruitment @relation(fields:[workspaceId,recruitmentId],references:[workspaceId,id],onDelete:Restrict)
+  applicant RecruitmentApplicant @relation(fields:[workspaceId,recruitmentId,applicantId],references:[workspaceId,recruitmentId,id],onDelete:Restrict)
+  feeEntries RecruitmentFeeEntry[]
+  @@unique([workspaceId,id])
+  @@index([workspaceId,recruitmentId])
+  @@map("recruitment_assignments")
+}
+
+model OrganizationProfile {
+ workspaceId String @id @map("workspace_id") @db.Uuid
+ displayName String @map("display_name")
+ area String
+ description String
+ version Int @default(1)
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+ @@map("organization_profiles")
+}
+model RecruitmentFeeEntry {
+ id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+ workspaceId String @map("workspace_id") @db.Uuid
+ assignmentId String @map("assignment_id") @db.Uuid
+ actorId String? @map("actor_id") @db.Uuid
+ kind String
+ amountVnd Int @map("amount_vnd")
+ createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+ assignment RecruitmentAssignment @relation(fields:[workspaceId,assignmentId],references:[workspaceId,id],onDelete:Restrict)
+ actor Membership? @relation(fields:[workspaceId,actorId],references:[workspaceId,userId],onDelete:Restrict)
+ @@index([workspaceId,assignmentId,createdAt],map:"recruitment_fee_entries_assignment_idx")
+ @@map("recruitment_fee_entries")
+}

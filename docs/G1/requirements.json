@@ -1,0 +1,290 @@
+[
+  {
+    "id": "FR-001",
+    "useCase": "UC01",
+    "phase": "G3",
+    "priority": "P0",
+    "requirement": "Đăng ký/xác minh email, đăng nhập, refresh rotation, revoke, reset mật khẩu.",
+    "acceptance": "Refresh tái sử dụng bị thu hồi; account chưa xác minh không mở chức năng nhạy cảm.",
+    "testId": "AT-FR-001"
+  },
+  {
+    "id": "FR-002",
+    "useCase": "UC09",
+    "phase": "G3",
+    "priority": "P0",
+    "requirement": "Workspace personal và org; membership và RBAC kiểm tra server.",
+    "acceptance": "ID của tenant B trả 404, action thiếu quyền trả 403; owner cuối được bảo vệ.",
+    "testId": "AT-FR-002"
+  },
+  {
+    "id": "FR-003",
+    "useCase": "UC02",
+    "phase": "G4",
+    "priority": "P0",
+    "requirement": "Hồ sơ môn, khối, trình độ, kinh nghiệm, học sinh và lớp.",
+    "acceptance": "CRUD có validation và version; không mất dữ liệu lịch sử khi archive.",
+    "testId": "AT-FR-003"
+  },
+  {
+    "id": "FR-004",
+    "useCase": "UC02",
+    "phase": "G4",
+    "priority": "P0",
+    "requirement": "Revision lớp có ngày hiệu lực, chính sách học phí và trạng thái.",
+    "acceptance": "Sửa từ 15/12 không đổi kỳ trước; chồng revision bị từ chối.",
+    "testId": "AT-FR-004"
+  },
+  {
+    "id": "FR-005",
+    "useCase": "UC03",
+    "phase": "G5",
+    "priority": "P0",
+    "requirement": "Lịch lặp ISO weekday, ngày hiệu lực, timezone, lịch bận, nghỉ, học bù.",
+    "acceptance": "Lịch tuần qua năm đúng; ngày CN=7; học bù liên kết buổi gốc.",
+    "testId": "AT-FR-005"
+  },
+  {
+    "id": "FR-006",
+    "useCase": "UC03",
+    "phase": "G5",
+    "priority": "P0",
+    "requirement": "Khoảng nghỉ cá nhân, xung đột và giữ chỗ có hạn.",
+    "acceptance": "Gap 30 phút đúng ranh giới; hai xác nhận đồng thời chỉ một thành công nếu xung đột.",
+    "testId": "AT-FR-006"
+  },
+  {
+    "id": "FR-007",
+    "useCase": "UC04",
+    "phase": "G6",
+    "priority": "P0",
+    "requirement": "Tính dự kiến, earned, đến hạn, thực thu, dư nợ riêng; VND integer.",
+    "acceptance": "Thu trước 2tr, earned 1tr vẫn hiện cash 2tr; không tính trùng học bù.",
+    "testId": "AT-FR-007"
+  },
+  {
+    "id": "FR-008",
+    "useCase": "UC04",
+    "phase": "G6",
+    "priority": "P0",
+    "requirement": "Phiếu thu/hoàn/giảm, nhiều lần, phân bổ kỳ, đảo giao dịch.",
+    "acceptance": "Request replay không tạo tiền hai lần; refund không vượt receipt còn khả dụng.",
+    "testId": "AT-FR-008"
+  },
+  {
+    "id": "FR-009",
+    "useCase": "UC04",
+    "phase": "G6",
+    "priority": "P1",
+    "requirement": "Nhắc thu phí, báo cáo tháng, tạo nội dung gửi thủ công.",
+    "acceptance": "Tổng theo kỳ khớp ledger; không tự nhắn phụ huynh.",
+    "testId": "AT-FR-009"
+  },
+  {
+    "id": "FR-010",
+    "useCase": "UC12",
+    "phase": "G7",
+    "priority": "P0",
+    "requirement": "Import tùy chọn từ JSON, dry-run, mapping, export.",
+    "acceptance": "Import lại không trùng; sai schema reject; dữ liệu cũ không bị sửa.",
+    "testId": "AT-FR-010"
+  },
+  {
+    "id": "FR-011",
+    "useCase": "UC14",
+    "phase": "G8",
+    "priority": "P0",
+    "requirement": "Flutter auth, cache đọc, secure storage, notification inbox.",
+    "acceptance": "Offline có dấu thời gian; logout xóa cache; không chạy lệnh nhạy cảm offline.",
+    "testId": "AT-FR-011"
+  },
+  {
+    "id": "FR-012",
+    "useCase": "UC05",
+    "phase": "G9",
+    "priority": "P0",
+    "requirement": "Nhập tin được phép, parse nhiều lớp/môn, lưu nguồn và độ chắc chắn từng trường.",
+    "acceptance": "Mơ hồ đơn vị học phí, số buổi hoặc lịch -> review; không suy diễn thành chắc chắn.",
+    "testId": "AT-FR-012"
+  },
+  {
+    "id": "FR-013",
+    "useCase": "UC05",
+    "phase": "G9",
+    "priority": "P0",
+    "requirement": "Matching môn, khối, mode, vùng, SV/GV/KN, giới tính yêu cầu, phí, lịch, nguồn.",
+    "acceptance": "Mỗi reject/review có mã lý do; rule cá nhân có version; phí chưa rõ không coi miễn phí.",
+    "testId": "AT-FR-013"
+  },
+  {
+    "id": "FR-014",
+    "useCase": "UC05",
+    "phase": "G9",
+    "priority": "P0",
+    "requirement": "Monitor, Manual draft, simulator, chống trùng có phạm vi nguồn.",
+    "acceptance": "Simulator không có side effect; draft chỉ copy; mã lớp trùng khác trung gian không gộp.",
+    "testId": "AT-FR-014"
+  },
+  {
+    "id": "FR-015",
+    "useCase": "UC06",
+    "phase": "G9",
+    "priority": "P0",
+    "requirement": "Ghi nhận gửi thủ công, offer, xác nhận lớp và tạo lịch.",
+    "acceptance": "Không tạo lớp khi chỉ SENT; tạo class+schedule+event một giao dịch; idempotent.",
+    "testId": "AT-FR-015"
+  },
+  {
+    "id": "FR-016",
+    "useCase": "UC13",
+    "phase": "G10",
+    "priority": "P0",
+    "requirement": "Worker mock, outbox, lease, fencing, stop, unknown outcome.",
+    "acceptance": "Crash và timeout không phát lặp; stop chặn job chưa dispatch; không live mặc định.",
+    "testId": "AT-FR-016"
+  },
+  {
+    "id": "FR-017",
+    "useCase": "UC13",
+    "phase": "G10",
+    "priority": "P0",
+    "requirement": "Capability gate theo provider/scope/account, live chỉ sau approval.",
+    "acceptance": "Capability chưa xác minh -> CAPABILITY_DISABLED; không nhận session legacy.",
+    "testId": "AT-FR-017"
+  },
+  {
+    "id": "FR-018",
+    "useCase": "UC07",
+    "phase": "G11",
+    "priority": "P1",
+    "requirement": "CV PDF private, quarantine, scan, consent theo người/lớp, expiry/revoke.",
+    "acceptance": "Tệp chưa scan không tải; link đã revoke bị từ chối ở lần truy cập sau.",
+    "testId": "AT-FR-018"
+  },
+  {
+    "id": "FR-019",
+    "useCase": "UC14",
+    "phase": "G11",
+    "priority": "P1",
+    "requirement": "Notification có inbox, push tối thiểu, deep link.",
+    "acceptance": "Push lỗi vẫn thấy inbox; lockscreen không chứa CV/tên trẻ/thu nhập.",
+    "testId": "AT-FR-019"
+  },
+  {
+    "id": "FR-020",
+    "useCase": "UC08",
+    "phase": "G12",
+    "priority": "P0",
+    "requirement": "Recruitment, applicant, assignment, reopen; mã lớp trong org.",
+    "acceptance": "Chỉ manager xác nhận FILLED, một active assignment; reopen vô hiệu reply cũ.",
+    "testId": "AT-FR-020"
+  },
+  {
+    "id": "FR-021",
+    "useCase": "UC08",
+    "phase": "G12",
+    "priority": "P1",
+    "requirement": "Phân loại đăng ký/hỏi/rút; reply draft/mock đúng lớp.",
+    "acceptance": "Không rõ ý định/lớp hoặc OPEN -> không phản hồi tự động.",
+    "testId": "AT-FR-021"
+  },
+  {
+    "id": "FR-022",
+    "useCase": "UC10",
+    "phase": "G13",
+    "priority": "P0",
+    "requirement": "Admin MFA, health, audit, support, emergency control.",
+    "acceptance": "Admin mặc định không đọc raw message, CV, finance; stop có scope/audit.",
+    "testId": "AT-FR-022"
+  },
+  {
+    "id": "FR-023",
+    "useCase": "UC11",
+    "phase": "G14",
+    "priority": "P0",
+    "requirement": "Entitlement, plan, trial, expiry, verified purchase/restore/refund.",
+    "acceptance": "Webhook replay không gia hạn hai lần; expiry vẫn CRUD lương/lịch.",
+    "testId": "AT-FR-023"
+  },
+  {
+    "id": "FR-024",
+    "useCase": "UC11",
+    "phase": "G14",
+    "priority": "P1",
+    "requirement": "Promotion có quota, điều kiện, snapshot tại purchase.",
+    "acceptance": "Hai redemption cuối đồng thời không vượt quota; không sửa hồi tố.",
+    "testId": "AT-FR-024"
+  },
+  {
+    "id": "FR-025",
+    "useCase": "UC12",
+    "phase": "G3",
+    "priority": "P0",
+    "requirement": "Xuất/xóa tài khoản, consent, thu hồi phiên, privacy request.",
+    "acceptance": "Xóa thu hồi session và stop; retention ngoại lệ có lý do; export có expiry.",
+    "testId": "AT-FR-025"
+  },
+  {
+    "id": "NFR-001",
+    "useCase": "UC01",
+    "phase": "G2",
+    "priority": "P0",
+    "requirement": "API version /v1, validation, error codes, idempotency, optimistic version.",
+    "acceptance": "Contract tests PASS; 412 khi If-Match cũ, 409 khi idempotency payload khác.",
+    "testId": "AT-NFR-001"
+  },
+  {
+    "id": "NFR-002",
+    "useCase": "UC09",
+    "phase": "G3",
+    "priority": "P0",
+    "requirement": "Tenant isolation, least privilege, secrets không log.",
+    "acceptance": "Test route+background cross-tenant; 0 critical/high chưa xử lý khi release.",
+    "testId": "AT-NFR-002"
+  },
+  {
+    "id": "NFR-003",
+    "useCase": "UC10",
+    "phase": "G13",
+    "priority": "P0",
+    "requirement": "Metrics và audit tách payload; health process/ready/connection riêng.",
+    "acceptance": "Crash alert, quiet group không bị kết luận offline từ last message.",
+    "testId": "AT-NFR-003"
+  },
+  {
+    "id": "NFR-004",
+    "useCase": "UC12",
+    "phase": "G7",
+    "priority": "P0",
+    "requirement": "Backup mã hóa ngoài VPS, restore, deletion tombstone.",
+    "acceptance": "Restore drill RPO ≤1h/RTO ≤4h mục tiêu production; không tái sinh dữ liệu đã xóa.",
+    "testId": "AT-NFR-004"
+  },
+  {
+    "id": "NFR-005",
+    "useCase": "UC14",
+    "phase": "G15",
+    "priority": "P1",
+    "requirement": "API P95 <500ms (CRUD), 99.9% backend/tháng mục tiêu.",
+    "acceptance": "Load profile 50 concurrent CRUD, 10 rps; xác nhận lại capacity trước scale.",
+    "testId": "AT-NFR-005"
+  },
+  {
+    "id": "NFR-006",
+    "useCase": "UC05",
+    "phase": "G15",
+    "priority": "P0",
+    "requirement": "Regression, golden corpus, concurrency và soak test.",
+    "acceptance": "100% test bắt buộc PASS; 7 ngày soak; không external action trái quyền.",
+    "testId": "AT-NFR-006"
+  },
+  {
+    "id": "NFR-007",
+    "useCase": "UC14",
+    "phase": "G15",
+    "priority": "P0",
+    "requirement": "Accessibility, iOS/Android thật, privacy và store compliance.",
+    "acceptance": "Kiểm tra device matrix, screen reader, deletion, billing sandbox; không claim approved.",
+    "testId": "AT-NFR-007"
+  }
+]

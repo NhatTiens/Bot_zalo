@@ -1,0 +1,49 @@
+{
+  "apps/api/prisma/schema.prisma": {
+    "sha256": "9036016bc28cbf6108527ce76761bdbc634d7ec0a0f2e24fccb2ec3c1536aa5f",
+    "base": "509578953800b12d1bd4f0cb98ba2d098633015de2fec7c758d52309a618ebaf"
+  },
+  "apps/api/src/auth/identity.service.ts": {
+    "sha256": "089e2d8cdf8da04a93aa77995b6e2a05f7a41b73a84c991932bb98f19da3c840",
+    "base": "c0f6cbe411a7d3a904f9b73087aa51a15fc80ea9911b35fb6dbf89530c511cd9"
+  },
+  "apps/api/src/app.module.ts": {
+    "sha256": "2167917b1a97dc1fa90ec01e2d9195200e0afe8632ae74752a9de20f87fc3378",
+    "base": "ce48f68aa0f7ac48e42ec8e9c47d56dc128d8d0a4bd490ae3aa216b80c176556"
+  },
+  "apps/api/src/database/prisma.service.ts": {
+    "sha256": "d46176183088d2f7166aa5f655cb839b30aea09d7e176193198d47ff417f88be",
+    "base": "654974875b516441776de170214a51c3ed2df125a08fc9c6c404ba591cc786bc"
+  },
+  "tests/g2-foundation.test.mjs": {
+    "sha256": "7f971d761c4973980b553e2d4c2cf24738eba21b3ad5d907f4cd96cddf41cc58",
+    "base": "d774701083a99a7f65d499669582a397ef1b2e51922176b546b01a71acfe907d"
+  },
+  "apps/api/prisma/migrations/20261210100000_intermediary/migration.sql": {
+    "sha256": "70b3e86cf6fe4ec19a018b1111d90e046f8f12f47bdc732ab771ae2fc03a090a"
+  },
+  "apps/api/src/intermediary/rules.ts": {
+    "sha256": "2bda4a89adddbe18d84a400dc7df14ed33117ec9e93ead08ce28c726be197f8e"
+  },
+  "apps/api/src/intermediary/package.json": {
+    "sha256": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae"
+  },
+  "apps/api/src/intermediary/intermediary.service.ts": {
+    "sha256": "0a7614e84fc92a466b8c343d11ef8c17dad9a68d892df0ea52287e1e06efa19f"
+  },
+  "apps/api/src/intermediary/intermediary.controller.ts": {
+    "sha256": "ca3543096ba9bb970a06006b8e10a5c578fed929daadf8ad850a88bbdd025d22"
+  },
+  "apps/api/test/intermediary.test.cjs": {
+    "sha256": "6a9fb366640100ee5a06b5276a9c82d3d789620a09e8367184494f7c271671be"
+  },
+  "tests/g12-intermediary.test.mjs": {
+    "sha256": "2ce66f65105893db86fde7ecb25fed41dca5e5f1fcfc0d0ae68777b6ea9ad140"
+  },
+  "apps/mobile/lib/ui/organization_hub.dart": {
+    "sha256": "5170f44d3c7ca5a9c225b33390e52a3f90e109043dbab66886a93b8eb32580e2"
+  },
+  "apps/mobile/test/g12_org_test.dart": {
+    "sha256": "1985f49bdc95c4cfad28ecde1b3cbd0e569f3afcd9164dd6f4ba6fbeedce78b3"
+  }
+}

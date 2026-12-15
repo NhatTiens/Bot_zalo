@@ -1,0 +1,46 @@
+{
+  "name": "@zalo-auto-tutor/api",
+  "version": "0.11.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13.0 <23"
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "schema:validate": "prisma validate",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node --env-file-if-exists=.env dist/main.js",
+    "migrate": "node --env-file-if-exists=.env scripts/migrate.cjs",
+    "test": "node --env-file-if-exists=.env --test --test-concurrency=1 test/*.test.cjs",
+    "openapi": "node --env-file-if-exists=.env dist/export-openapi.js",
+    "worker:start": "node --env-file-if-exists=.env dist/worker-main.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.12",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/platform-express": "11.2.12",
+    "@nestjs/swagger": "11.4.8",
+    "@prisma/client": "7.10.1",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.14.2",
+    "express": "5.1.0",
+    "helmet": "8.1.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "@prisma/adapter-pg": "7.10.1",
+    "pg": "8.22.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.3",
+    "@types/node": "22.15.30",
+    "prisma": "7.10.1",
+    "typescript": "5.8.3"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "apps/admin-web/README.md": {
+    "sha256": "e50312c5ff10c562e1621ae721c81bd16c46e645f6644d6494dabb68e345f4ac",
+    "base": "fc31eef54256796a13568ce5dfbdab94fc2ec88f84e6f7ac4526cfe807abd328"
+  },
+  "apps/admin-web/server.mjs": {
+    "sha256": "887dde6ebf8ae7519a4bf5fc6b418adbd9172b3f05c6c99626d560c90676e079",
+    "base": null
+  },
+  "apps/admin-web/public/index.html": {
+    "sha256": "25aa758392fce6994fcf61bcdecfdc83c6c19779fccf742c0ddf7d462250e397",
+    "base": null
+  },
+  "apps/admin-web/public/style.css": {
+    "sha256": "ec0cf1b37e3bfac45dde1943b737396162280eb7425fdf917c141e78d7210d50",
+    "base": null
+  },
+  "apps/admin-web/public/app.js": {
+    "sha256": "27c4006001cfd8174fbb97f31f020ce97ae0fb59bf4d33a03a73897ddcda5b70",
+    "base": null
+  },
+  "infrastructure/admin-g13/provision.sql": {
+    "sha256": "ce2924b769b7ef35bdda176438799f083c4051457a30961c93fe7b5ef742deb8",
+    "base": null
+  },
+  "tests/fixtures/g13-ops.sql": {
+    "sha256": "51b62ff1ca174cd9b46ae89a8cf6d57ff66c37e6661c6f07ec0dd7f69c36c21a",
+    "base": null
+  },
+  "tests/g13-admin.test.mjs": {
+    "sha256": "f25ffde63b317c17cd73503e4773349afdbebaabfb63f0c72f7c63f506a90e83",
+    "base": null
+  },
+  "tests/g13-db.test.mjs": {
+    "sha256": "f59c827652c4a43fc3f44aa5fea5a2f7c6881c0f26d942d627c04eb67cf3d858",
+    "base": null
+  },
+  "scripts/test-g13.ps1": {
+    "sha256": "5e814ed8e3c207055e596e8aacfc5b605856635e7386057d8a22b1b1b059653d",
+    "base": null
+  },
+  "docs/G13A/README.md": {
+    "sha256": "1ac5f5783270698a1a66fe133a521610a327da0447206cadb7d7331d9352ab89",
+    "base": null
+  }
+}

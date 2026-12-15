@@ -1,0 +1,14 @@
+{
+  "apps/customer-web/public/app.js": "02d5f390b769fb470886d359fd539aeb01b2e73257a4be58ac529316c3b297f0",
+  "apps/customer-web/public/icon-192.png": "4f8d867278deabac4ea9eefbfb201b07ebda58d451c339307ad03b68eecfe6e6",
+  "apps/customer-web/public/icon-512.png": "349940463f4f91de1eb84f09f502dac374eae254b34a4014cd5217202e4e7fa7",
+  "apps/customer-web/public/index.html": "55137478a9ae1c7947d596ee35393d4d2b81f4d5d154ed8d98d1f84507063c4e",
+  "apps/customer-web/public/manifest.webmanifest": "7477201749a0da647e93b42a3bb7a33a19fdc38540591265bf243e3cafc5d287",
+  "apps/customer-web/public/style.css": "bb0e44acbc73c3486dc102ca3d1f6971ac792f84fbfccc54f72cf111905757f8",
+  "apps/customer-web/server.mjs": "24a58d87fe6af512fc2d3f25e2bb4a4b18d0ba3532fd5491dd57aade2aeabd13",
+  "docs/G14C/README.md": "fb54dd178e586baedf20e861493842b16355004bc40407670239caf45c3d404b",
+  "scripts/g14c-demo.mjs": "1c1b586694cf2589e2c98ce994c169c60f9f4346878d7e25a614340804e9df11",
+  "scripts/test-g14c.ps1": "bef69adbac8730c71bd313c868e9402db0ade4f2a4678b20afcfe8e7cd5f7d9d",
+  "tests/g14c-browser-fixture.mjs": "8a485fd6a232cbaaab287f5c38f37e796f06c9ccffdaab93e1a0050f06e6f483",
+  "tests/g14c-web.test.mjs": "502cd388ad606be71cb44d9b0cdb797821c631647b34846968912ccd142bd3e9"
+}

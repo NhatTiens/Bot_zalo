@@ -1,0 +1,5 @@
+import {PrismaClient} from '@prisma/client';
+import {PrismaPg} from '@prisma/adapter-pg';
+// Keep old limits explicit. Do not pass Prisma v6 URL query options to pg.
+export function pgAdapter(raw:string){const u=new URL(raw);const num=(key:string,fallback:number,max:number)=>{const value=u.searchParams.get(key);if(value===null)return fallback;const n=Number(value);if(!Number.isInteger(n)||n<1||n>max)throw new Error('Invalid database pool limit');return n;};const max=num('connection_limit',5,20),timeout=Math.min(num('connect_timeout',2,30),num('pool_timeout',2,30))*1000;u.search='';return new PrismaPg({connectionString:u.toString(),max,connectionTimeoutMillis:timeout,idleTimeoutMillis:30000},{schema:'public'});}
+export function adminClient(raw:string){const u=new URL(raw);if(!['postgresql:','postgres:'].includes(u.protocol)||u.username!=='tutor_migrator'||!['localhost','127.0.0.1','db'].includes(u.hostname)||u.pathname!=='/tutor_test'||!u.password||u.search||u.hash)throw new Error('Test migrator URL required');return new PrismaClient({adapter:pgAdapter(raw)});}

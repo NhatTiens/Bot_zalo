@@ -1,0 +1,5 @@
+{
+  "schema": "zalo-auto-tutor-starter/1",
+  "students": [{"sourceId":"s1","alias":"Học sinh A","guardianAlias":"Phụ huynh A"}],
+  "classes": [{"sourceId":"c1","studentSourceId":"s1","name":"Toán 11","startDate":"2027-01-01","priceVnd":250000,"billingPolicy":"EARNED_SESSION"}]
+}

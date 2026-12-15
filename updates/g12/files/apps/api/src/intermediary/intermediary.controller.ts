@@ -1,0 +1,20 @@
+import {Body,Controller,Get,Post,Headers,Param,Query,Req} from '@nestjs/common';
+import {ApiTags,ApiBearerAuth} from '@nestjs/swagger';
+import type {Request} from 'express';
+import {IdentityService} from '../auth/identity.service';
+import {IntermediaryService} from './intermediary.service';
+@ApiTags('intermediary') @ApiBearerAuth()
+@Controller({path:'intermediary',version:'1'})
+export class IntermediaryController {
+ constructor(private readonly service:IntermediaryService,private readonly identity:IdentityService){}
+ private auth(r:Request){this.identity.limit(r.socket.remoteAddress??'unknown','protected');return r.headers.authorization;}
+ @Get('dashboard') dashboard(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.service.dashboard(this.auth(r),w);}
+ @Get('recruitments') list(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Query('limit') l:unknown,@Query('cursor') c:unknown){return this.service.list(this.auth(r),w,l,c);}
+ @Post('recruitments') create(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.create(this.auth(r),w,b);}
+ @Get('recruitments/:id') get(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Param('id') id:string){return this.service.get(this.auth(r),w,id);}
+ @Get('recruitments/:id/applicants') applicants(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Param('id') id:string,@Query('limit') l:unknown,@Query('cursor') c:unknown){return this.service.applicants(this.auth(r),w,id,l,c);}
+ @Post('recruitments/:id/applicants') add(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Param('id') id:string,@Body() b:unknown){return this.service.addApplicant(this.auth(r),w,id,b);}
+ @Post('recruitments/:id/applicants/:aid/review') review(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Param('id') id:string,@Param('aid') aid:string,@Headers('if-match') v:string|undefined,@Body() b:unknown){return this.service.review(this.auth(r),w,id,aid,v,b);}
+ @Post('recruitments/:id/action') act(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Param('id') id:string,@Headers('if-match') v:string|undefined,@Body() b:unknown){return this.service.act(this.auth(r),w,id,v,b);}
+ @Post('recruitments/:id/reply-draft') draft(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Param('id') id:string,@Body() b:unknown){return this.service.draft(this.auth(r),w,id,b);}
+}

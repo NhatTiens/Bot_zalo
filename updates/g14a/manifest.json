@@ -1,0 +1,62 @@
+{
+  "apps/api/prisma/migrations/20261210140000_subscription_pilot/migration.sql": {
+    "base": null,
+    "sha256": "ab5493cfc98822e0aeb5e388d7bb366509885e08ddaa9f1343dca585a0d8d226"
+  },
+  "apps/api/src/subscription/package.json": {
+    "base": null,
+    "sha256": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035"
+  },
+  "apps/api/src/subscription/rules.ts": {
+    "base": null,
+    "sha256": "74fb3e37e368f00f765eb68ef4bd4791528c2bd0703a4e082510d34a8177f89a"
+  },
+  "apps/api/src/subscription/access.ts": {
+    "base": null,
+    "sha256": "801a5474897192b52a35765d4027b7d5bf044646a0ab3155ee310f67584d90ea"
+  },
+  "apps/api/src/subscription/subscription.controller.ts": {
+    "base": null,
+    "sha256": "6e9f9b90553a0669f9da11fa6fd60984fb8f4d2345dd0bfd771ef753fc5858e6"
+  },
+  "apps/api/src/app.module.ts": {
+    "base": "2167917b1a97dc1fa90ec01e2d9195200e0afe8632ae74752a9de20f87fc3378",
+    "sha256": "a1a50511fe82ab5e79b2ce8baeabb527a5b97e0b4e4e5b27ae18dad502ebc10c"
+  },
+  "apps/api/src/bot/bot.service.ts": {
+    "base": "7313f634f4f6c6b3c2f5e009e3111f0cecd2fca44b67c1e4969eda59c5ded7b9",
+    "sha256": "2a6e7814a1f7cf40e68be23c71a0b36998c7358cb7f5ca2544da17f49496cbec"
+  },
+  "apps/api/src/worker/worker.service.ts": {
+    "base": "9083d242bc0fddc2155c2c9379c4401b7bad5258e1ced402974836797d4481ac",
+    "sha256": "f1bf2ac143e3b0a397fa67859b346476435cb15721b9f8251f5f2dcf1e9f94b8"
+  },
+  "apps/api/src/intermediary/intermediary.service.ts": {
+    "base": "1134a5e989fdb838d38634b0489858945d966f989ccbe8a5ec7dbd77ef55f653",
+    "sha256": "6b938699ae19e6bceab7ede9601b335a04b473cf7667e279ea5d9d4422df1e4f"
+  },
+  "apps/api/src/database/prisma.service.ts": {
+    "base": "a2d5429ff4442eb7e5937fc450fe0766c9aab13b6bf8b45d2f637ac4851e684d",
+    "sha256": "94dd8762f682d2305714479444b9dc1098e55e707f13c2b2aa8ec857d7f13cb0"
+  },
+  "apps/api/test/subscription.test.cjs": {
+    "base": null,
+    "sha256": "28e91d8d031236b622583b6b4e368c77ddab8e7bbed8346513a1151f50882175"
+  },
+  "tests/g14-subscription.test.mjs": {
+    "base": null,
+    "sha256": "d7a784c6370c4170ea50a972417eb9211a3095ab4f0200b7f0e832679b72f8d9"
+  },
+  "scripts/subscription-pilot.mjs": {
+    "base": null,
+    "sha256": "90857da7969df7b14edb2425d440f8d893096093bea669c87c179dd32928b547"
+  },
+  "scripts/test-g14a.ps1": {
+    "base": null,
+    "sha256": "5c40d52239d980125863f1825633f6c3694b7c55b21a5c9c98d0f482b4dad6d1"
+  },
+  "docs/G14A/README.md": {
+    "base": null,
+    "sha256": "3ea3bbbcab15372479ee820e653036fc158cabcbce74208a1cba3facde4c401c"
+  }
+}

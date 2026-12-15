@@ -1,0 +1,2 @@
+# Tham chiếu Tutor Bot cũ (không phải runtime)
+Hai file parser.mjs và engine.mjs được sao chép nguyên trạng từ Source người dùng cung cấp, không lấy từ Recovery. Chúng là mẫu nghiệp vụ để đối chiếu khi viết Tutor Bot mới; không được import bởi apps hoặc packages. Đặc biệt phải xem lại mặc định phí, lịch, đơn vị tiền và quy ước ngày 2–8 (legacy) trước khi chuyển sang ISO 1–7. Không sao chép listener, session, cấu hình VPS hoặc dữ liệu thật. Kiểm thử bên dưới dùng tin giả lập. Không tự động gửi tin thật.

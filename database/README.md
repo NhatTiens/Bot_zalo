@@ -1,0 +1,1 @@
+Physical G2 RC schema and migration: `apps/api/prisma/schema.prisma` and `apps/api/prisma/migrations`. Only six foundation tables. Logical G1 ERD still in docs/G1. Database migration is unexecuted in artifact environment. Follow docs/G2/RUNBOOK.md.

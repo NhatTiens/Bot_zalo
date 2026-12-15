@@ -1,0 +1,569 @@
+[
+  {
+    "name": "users",
+    "scope": "global",
+    "fields": [
+      "id",
+      "email_normalized",
+      "password_hash",
+      "status",
+      "verified_at",
+      "created_at"
+    ],
+    "constraints": "email_normalized UNIQUE"
+  },
+  {
+    "name": "sessions",
+    "scope": "global",
+    "fields": [
+      "id",
+      "user_id",
+      "refresh_hash",
+      "expires_at",
+      "revoked_at",
+      "family_id"
+    ],
+    "constraints": "refresh_hash UNIQUE; user_id -> users"
+  },
+  {
+    "name": "workspaces",
+    "scope": "root",
+    "fields": [
+      "id",
+      "kind",
+      "owner_user_id",
+      "status",
+      "version"
+    ],
+    "constraints": "personal owner UNIQUE WHERE kind=PERSONAL; owner_user_id -> users"
+  },
+  {
+    "name": "memberships",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "user_id",
+      "role",
+      "status",
+      "version"
+    ],
+    "constraints": "UNIQUE(workspace_id,user_id); user_id -> users"
+  },
+  {
+    "name": "profiles",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "subjects",
+      "grade_levels",
+      "qualifications",
+      "preferences",
+      "version"
+    ],
+    "constraints": "UNIQUE(workspace_id); personal only"
+  },
+  {
+    "name": "students",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "alias",
+      "guardian_contact_ciphertext",
+      "status",
+      "version"
+    ],
+    "constraints": "minimize identifiers; personal only"
+  },
+  {
+    "name": "classes",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "student_id",
+      "application_id",
+      "status",
+      "version"
+    ],
+    "constraints": "student_id -> students; application_id -> applications nullable UNIQUE scoped"
+  },
+  {
+    "name": "class_revisions",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "class_id",
+      "effective_from",
+      "effective_to",
+      "price_vnd",
+      "billing_policy",
+      "version"
+    ],
+    "constraints": "class_id -> classes; no overlapping effective ranges"
+  },
+  {
+    "name": "schedule_rules",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "class_id",
+      "weekday",
+      "start_minute",
+      "end_minute",
+      "timezone",
+      "effective_from",
+      "effective_to"
+    ],
+    "constraints": "class_id -> classes; ISO weekday, range checks"
+  },
+  {
+    "name": "lessons",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "class_id",
+      "revision_id",
+      "obligation_key",
+      "start_at",
+      "end_at",
+      "status",
+      "price_vnd",
+      "replaces_lesson_id",
+      "version"
+    ],
+    "constraints": "class_id -> classes; revision_id -> class_revisions; replaces_lesson_id -> lessons; uniqueness effective billing obligation"
+  },
+  {
+    "name": "busy_slots",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "start_at",
+      "end_at",
+      "recurrence",
+      "version"
+    ],
+    "constraints": "end > start; explicit overlap allowed for personal busy only"
+  },
+  {
+    "name": "reservations",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "application_id",
+      "start_at",
+      "end_at",
+      "expires_at",
+      "status",
+      "version"
+    ],
+    "constraints": "application_id -> applications; end > start; expiration checked server"
+  },
+  {
+    "name": "invoices",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "class_id",
+      "period_key",
+      "due_at",
+      "amount_vnd",
+      "status",
+      "version"
+    ],
+    "constraints": "class_id -> classes; unique scoped class/period/invoice kind as finalized G6"
+  },
+  {
+    "name": "ledger_entries",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "class_id",
+      "kind",
+      "amount_vnd",
+      "occurred_at",
+      "reverses_id",
+      "idempotency_key"
+    ],
+    "constraints": "class_id -> classes; reverses_id -> ledger_entries; append-only; unique scoped idempotency"
+  },
+  {
+    "name": "allocations",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "entry_id",
+      "invoice_id",
+      "amount_vnd",
+      "direction"
+    ],
+    "constraints": "entry_id -> ledger_entries; invoice_id -> invoices; append-only"
+  },
+  {
+    "name": "sources",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "provider",
+      "external_source_id",
+      "authority_status",
+      "version"
+    ],
+    "constraints": "unique scoped provider/external_source_id; no live without authority"
+  },
+  {
+    "name": "opportunities",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "source_id",
+      "external_message_id",
+      "external_class_code",
+      "normalized_payload",
+      "status",
+      "version",
+      "item_index"
+    ],
+    "constraints": "source_id -> sources; unique source/event/item_index (add item_index); code non-global"
+  },
+  {
+    "name": "parse_revisions",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "opportunity_id",
+      "parser_version",
+      "fields",
+      "warnings",
+      "created_at"
+    ],
+    "constraints": "opportunity_id -> opportunities; append-only"
+  },
+  {
+    "name": "match_results",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "opportunity_id",
+      "rule_version",
+      "calendar_version",
+      "decision",
+      "reasons"
+    ],
+    "constraints": "opportunity_id -> opportunities"
+  },
+  {
+    "name": "applications",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "opportunity_id",
+      "state",
+      "version",
+      "confirmed_at"
+    ],
+    "constraints": "opportunity_id -> opportunities; unique scoped opportunity active application"
+  },
+  {
+    "name": "application_events",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "application_id",
+      "from_state",
+      "to_state",
+      "actor_id",
+      "created_at"
+    ],
+    "constraints": "application_id -> applications; append-only"
+  },
+  {
+    "name": "recruitments",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "code",
+      "state",
+      "version",
+      "requirements"
+    ],
+    "constraints": "UNIQUE(workspace_id,code); org only"
+  },
+  {
+    "name": "applicants",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "recruitment_id",
+      "display_alias",
+      "status",
+      "version"
+    ],
+    "constraints": "recruitment_id -> recruitments; org only"
+  },
+  {
+    "name": "assignments",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "recruitment_id",
+      "applicant_id",
+      "state",
+      "version"
+    ],
+    "constraints": "recruitment_id -> recruitments; applicant_id -> applicants; partial unique active recruitment; same recruitment check"
+  },
+  {
+    "name": "documents",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "object_key",
+      "sha256",
+      "size_bytes",
+      "status",
+      "version"
+    ],
+    "constraints": "unique object_key; owner personal"
+  },
+  {
+    "name": "document_shares",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "document_id",
+      "recipient_binding",
+      "purpose",
+      "expires_at",
+      "revoked_at",
+      "consent_at"
+    ],
+    "constraints": "document_id -> documents; authenticated recipient binding; no global access"
+  },
+  {
+    "name": "bot_instances",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "kind",
+      "desired_state",
+      "actual_state",
+      "config_version",
+      "stop_epoch"
+    ],
+    "constraints": "no live default"
+  },
+  {
+    "name": "jobs",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "bot_id",
+      "action_key",
+      "state",
+      "lease_epoch",
+      "payload_ref",
+      "expected_version"
+    ],
+    "constraints": "bot_id -> bot_instances; UNIQUE(workspace_id,action_key)"
+  },
+  {
+    "name": "outbox_events",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "event_type",
+      "aggregate_id",
+      "aggregate_version",
+      "payload_ref",
+      "created_at",
+      "published_at"
+    ],
+    "constraints": "unique scoped event id; no sensitive payload"
+  },
+  {
+    "name": "notifications",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "user_id",
+      "type",
+      "resource_id",
+      "read_at",
+      "created_at"
+    ],
+    "constraints": "user_id -> users; verify membership on open"
+  },
+  {
+    "name": "device_tokens",
+    "scope": "global",
+    "fields": [
+      "id",
+      "user_id",
+      "token_ciphertext",
+      "platform",
+      "revoked_at"
+    ],
+    "constraints": "user_id -> users; unique token hash"
+  },
+  {
+    "name": "plans",
+    "scope": "global",
+    "fields": [
+      "id",
+      "code",
+      "version",
+      "price_vnd",
+      "rights"
+    ],
+    "constraints": "unique code/version; immutable published"
+  },
+  {
+    "name": "subscriptions",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "plan_id",
+      "status",
+      "provider",
+      "provider_reference",
+      "expires_at",
+      "version"
+    ],
+    "constraints": "plan_id -> plans; unique provider/reference"
+  },
+  {
+    "name": "entitlements",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "subscription_id",
+      "capability",
+      "expires_at"
+    ],
+    "constraints": "subscription_id -> subscriptions; unique scoped subscription/capability"
+  },
+  {
+    "name": "purchase_events",
+    "scope": "global",
+    "fields": [
+      "id",
+      "provider",
+      "event_id",
+      "verified_at",
+      "processing_status"
+    ],
+    "constraints": "unique provider/event_id; no full receipt in log"
+  },
+  {
+    "name": "promotions",
+    "scope": "global",
+    "fields": [
+      "id",
+      "code",
+      "version",
+      "quota",
+      "starts_at",
+      "ends_at",
+      "conditions"
+    ],
+    "constraints": "unique code/version"
+  },
+  {
+    "name": "redemptions",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "promotion_id",
+      "subscription_id",
+      "snapshot",
+      "created_at"
+    ],
+    "constraints": "promotion_id -> promotions; subscription_id -> subscriptions; quota transaction"
+  },
+  {
+    "name": "audit_logs",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "actor_id",
+      "action",
+      "resource_type",
+      "resource_id",
+      "result",
+      "created_at"
+    ],
+    "constraints": "append-only minimal metadata; global admin audit separate store"
+  },
+  {
+    "name": "idempotency_keys",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "actor_id",
+      "route",
+      "key",
+      "request_hash",
+      "result_ref",
+      "expires_at"
+    ],
+    "constraints": "unique scoped actor/route/key"
+  },
+  {
+    "name": "privacy_requests",
+    "scope": "global",
+    "fields": [
+      "id",
+      "user_id",
+      "kind",
+      "status",
+      "created_at",
+      "completed_at"
+    ],
+    "constraints": "user_id -> users; restrict admin access"
+  },
+  {
+    "name": "support_tickets",
+    "scope": "tenant",
+    "fields": [
+      "workspace_id",
+      "id",
+      "actor_id",
+      "status",
+      "category",
+      "created_at"
+    ],
+    "constraints": "access scope + audited temporary grants"
+  }
+]

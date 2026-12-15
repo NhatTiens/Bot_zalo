@@ -1,0 +1,246 @@
+{
+  "application": {
+    "initial": "DISCOVERED",
+    "transitions": {
+      "DISCOVERED": [
+        "REVIEW",
+        "REJECTED",
+        "CANCELLED",
+        "EXPIRED"
+      ],
+      "REVIEW": [
+        "DRAFT_READY",
+        "REJECTED",
+        "CANCELLED",
+        "EXPIRED"
+      ],
+      "DRAFT_READY": [
+        "SENT_MANUAL",
+        "REJECTED",
+        "CANCELLED",
+        "EXPIRED"
+      ],
+      "SENT_MANUAL": [
+        "OFFERED",
+        "REJECTED",
+        "CANCELLED",
+        "EXPIRED"
+      ],
+      "OFFERED": [
+        "CONFIRMED",
+        "REJECTED",
+        "CANCELLED",
+        "EXPIRED"
+      ],
+      "CONFIRMED": [],
+      "REJECTED": [],
+      "CANCELLED": [],
+      "EXPIRED": []
+    },
+    "guards": {
+      "OFFERED->CONFIRMED": [
+        "explicitUserConfirmation",
+        "offerRecorded",
+        "calendarRechecked",
+        "atomicClassCreation"
+      ]
+    }
+  },
+  "recruitment": {
+    "initial": "DRAFT",
+    "transitions": {
+      "DRAFT": [
+        "OPEN",
+        "CANCELLED"
+      ],
+      "OPEN": [
+        "REVIEWING",
+        "OFFERED",
+        "CANCELLED"
+      ],
+      "REVIEWING": [
+        "OPEN",
+        "OFFERED",
+        "CANCELLED"
+      ],
+      "OFFERED": [
+        "FILLED",
+        "OPEN",
+        "CANCELLED"
+      ],
+      "FILLED": [
+        "OPEN",
+        "CANCELLED"
+      ],
+      "CANCELLED": []
+    },
+    "guards": {
+      "OFFERED->FILLED": [
+        "managerConfirmed",
+        "applicantAccepted",
+        "singleActiveAssignment"
+      ],
+      "FILLED->OPEN": [
+        "revokeAssignment",
+        "incrementVersion",
+        "invalidateReplyJobs"
+      ]
+    }
+  },
+  "job": {
+    "initial": "QUEUED",
+    "transitions": {
+      "QUEUED": [
+        "RUNNING",
+        "CANCELLED"
+      ],
+      "RUNNING": [
+        "SUCCEEDED",
+        "FAILED",
+        "UNKNOWN",
+        "CANCELLED"
+      ],
+      "FAILED": [],
+      "UNKNOWN": [
+        "SUCCEEDED",
+        "FAILED"
+      ],
+      "SUCCEEDED": [],
+      "CANCELLED": []
+    },
+    "guards": {
+      "QUEUED->RUNNING": [
+        "leaseAndFence",
+        "stopEpochCurrent",
+        "capabilityAllowed"
+      ],
+      "RUNNING->CANCELLED": [
+        "notDispatched"
+      ],
+      "UNKNOWN->SUCCEEDED": [
+        "verifiedOutcome"
+      ],
+      "UNKNOWN->FAILED": [
+        "verifiedOutcome"
+      ]
+    }
+  },
+  "bot": {
+    "initial": "IDLE",
+    "transitions": {
+      "IDLE": [
+        "CONNECTING",
+        "STOPPED"
+      ],
+      "CONNECTING": [
+        "RUNNING",
+        "DEGRADED",
+        "AUTH_REQUIRED",
+        "STOPPED",
+        "ERROR"
+      ],
+      "RUNNING": [
+        "DEGRADED",
+        "AUTH_REQUIRED",
+        "STOPPED",
+        "ERROR"
+      ],
+      "DEGRADED": [
+        "CONNECTING",
+        "AUTH_REQUIRED",
+        "STOPPED",
+        "ERROR"
+      ],
+      "AUTH_REQUIRED": [
+        "CONNECTING",
+        "STOPPED"
+      ],
+      "STOPPED": [
+        "CONNECTING"
+      ],
+      "ERROR": [
+        "CONNECTING",
+        "STOPPED"
+      ]
+    },
+    "guards": {
+      "IDLE->CONNECTING": [
+        "desiredRunning"
+      ],
+      "STOPPED->CONNECTING": [
+        "explicitResume",
+        "desiredRunning"
+      ],
+      "AUTH_REQUIRED->CONNECTING": [
+        "authorizedReauthentication"
+      ]
+    }
+  },
+  "document": {
+    "initial": "QUARANTINE",
+    "transitions": {
+      "QUARANTINE": [
+        "CLEAN",
+        "REJECTED",
+        "DELETED"
+      ],
+      "CLEAN": [
+        "DELETED"
+      ],
+      "REJECTED": [
+        "DELETED"
+      ],
+      "DELETED": []
+    },
+    "guards": {
+      "QUARANTINE->CLEAN": [
+        "checksumVerified",
+        "malwareScanPassed"
+      ]
+    }
+  },
+  "subscription": {
+    "initial": "TRIAL",
+    "transitions": {
+      "TRIAL": [
+        "ACTIVE",
+        "EXPIRED",
+        "CANCELLED"
+      ],
+      "ACTIVE": [
+        "GRACE",
+        "EXPIRED",
+        "CANCELLED",
+        "REFUNDED"
+      ],
+      "GRACE": [
+        "ACTIVE",
+        "EXPIRED",
+        "REFUNDED"
+      ],
+      "CANCELLED": [
+        "ACTIVE",
+        "EXPIRED",
+        "REFUNDED"
+      ],
+      "EXPIRED": [
+        "ACTIVE"
+      ],
+      "REFUNDED": []
+    },
+    "guards": {
+      "TRIAL->ACTIVE": [
+        "verifiedPurchase"
+      ],
+      "EXPIRED->ACTIVE": [
+        "verifiedPurchase"
+      ],
+      "GRACE->ACTIVE": [
+        "verifiedPurchase"
+      ],
+      "CANCELLED->ACTIVE": [
+        "verifiedPurchase"
+      ]
+    }
+  }
+}

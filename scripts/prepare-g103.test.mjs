@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {validateLock,validateAudit} from './prepare-g103.mjs';
+const manifest={name:'api',version:'0.11.0',dependencies:{'@prisma/client':'7.10.1','@prisma/adapter-pg':'7.10.1'},devDependencies:{prisma:'7.10.1'}};
+const dep=version=>({version,resolved:'https://registry.npmjs.org/example/-/example.tgz',integrity:'sha512-example'});
+const lock=()=>({lockfileVersion:3,packages:{'':manifest,'node_modules/@prisma/client':dep('7.10.1'),'node_modules/@prisma/adapter-pg':dep('7.10.1'),'node_modules/prisma':dep('7.10.1'),'node_modules/effect':dep('3.22.1')}});
+test('accept only correct candidate lock',()=>validateLock(lock(),manifest));
+test('reject local lock entries, version drift and external registry',()=>{for(const entry of [['../..',dep('1')],['node_modules/link',{link:true}],['node_modules/effect',dep('3.20.0')],['node_modules/foo',{...dep('1'),resolved:'https://example.com/pkg.tgz'}]]){const l=lock();l.packages[entry[0]]=entry[1];assert.throws(()=>validateLock(l,manifest));}});
+test('require zero audit and successful command',()=>{const a={auditReportVersion:2,vulnerabilities:{},metadata:{vulnerabilities:{info:0,low:0,moderate:0,high:0,critical:0,total:0}}};validateAudit(a,0);assert.throws(()=>validateAudit(a,1));assert.throws(()=>validateAudit({...a,vulnerabilities:{foo:{}}},0));assert.throws(()=>validateAudit({error:'registry'},0));});

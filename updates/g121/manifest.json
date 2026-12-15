@@ -1,0 +1,50 @@
+{
+  "apps/api/prisma/schema.prisma": {
+    "sha256": "7d8f2c5adf94f02f7a93f9f5ced65bbee082176cf4862208d99801ba08421e64",
+    "base": "9036016bc28cbf6108527ce76761bdbc634d7ec0a0f2e24fccb2ec3c1536aa5f"
+  },
+  "apps/api/prisma/migrations/20261210110000_intermediary_completion/migration.sql": {
+    "sha256": "ab32eb55b5d61ce1c34685c1b61d1e0f083d0efa90563046fe63ae759130f3c7",
+    "base": null
+  },
+  "apps/api/src/database/prisma.service.ts": {
+    "sha256": "d7e8de3b04e0c970c9795956b50cfbc8e2bd7971d7a6e3fd07634aa4778b7299",
+    "base": "d46176183088d2f7166aa5f655cb839b30aea09d7e176193198d47ff417f88be"
+  },
+  "apps/api/src/intermediary/completion-rules.ts": {
+    "sha256": "bed68ed5273c2f42734decea133cb511fe59a19858ddf9e369242a5b1d2c5784",
+    "base": null
+  },
+  "apps/api/src/intermediary/intermediary.controller.ts": {
+    "sha256": "641cde9cf7362d19813e8a0238a4ec6997237c18a7a1d857810f6de0490df2d1",
+    "base": "ca3543096ba9bb970a06006b8e10a5c578fed929daadf8ad850a88bbdd025d22"
+  },
+  "apps/api/src/intermediary/intermediary.service.ts": {
+    "sha256": "754b18ac000442133b3727a344d7867bd3419392baefc7db823e435652092881",
+    "base": "0a7614e84fc92a466b8c343d11ef8c17dad9a68d892df0ea52287e1e06efa19f"
+  },
+  "apps/api/src/intermediary/rules.ts": {
+    "sha256": "d6b542bc541e956633d6d8498706998f9382e2d8d74248d02c87babc9abf6acd",
+    "base": "2bda4a89adddbe18d84a400dc7df14ed33117ec9e93ead08ce28c726be197f8e"
+  },
+  "apps/api/test/intermediary.test.cjs": {
+    "sha256": "9ebc0f6d4f58739126bfb800e9c685fc6d9c2fa7f21628e2689f52717de8b268",
+    "base": "6a9fb366640100ee5a06b5276a9c82d3d789620a09e8367184494f7c271671be"
+  },
+  "apps/mobile/lib/ui/organization_hub.dart": {
+    "sha256": "89b9018deed3916513074ed68d09450e8592b23027567d6f146efb3ce6cb7454",
+    "base": "5170f44d3c7ca5a9c225b33390e52a3f90e109043dbab66886a93b8eb32580e2"
+  },
+  "apps/mobile/test/g121_org_test.dart": {
+    "sha256": "9540822207acbf81c98423135486f62645b05a4448a2df0d903f5c2510a710bd",
+    "base": null
+  },
+  "tests/g121-completion.test.mjs": {
+    "sha256": "d2c89a244763cabe5101c8f14a4e55de60ad63aa7556d0cbf04a86a534239990",
+    "base": null
+  },
+  "tests/g2-foundation.test.mjs": {
+    "sha256": "9d38b3fd6e6f674b4d5bfbbf682df2d61160992e1360e7ce8b18dc31615344ff",
+    "base": "7f971d761c4973980b553e2d4c2cf24738eba21b3ad5d907f4cd96cddf41cc58"
+  }
+}

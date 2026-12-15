@@ -1,0 +1,33 @@
+﻿Requirement,Use case,Phase,Priority,Test ID,Acceptance,API operations,Execution status
+FR-001,UC01,G3,P0,AT-FR-001,Refresh tái sử dụng bị thu hồi; account chưa xác minh không mở chức năng nhạy cảm.,register; login; verify; refresh; forgot; reset; logout,PLANNED_NOT_RUN
+FR-002,UC09,G3,P0,AT-FR-002,"ID của tenant B trả 404, action thiếu quyền trả 403; owner cuối được bảo vệ.",listWorkspaces; createOrganization; inviteMember; revokeMember,PLANNED_NOT_RUN
+FR-003,UC02,G4,P0,AT-FR-003,CRUD có validation và version; không mất dữ liệu lịch sử khi archive.,getProfile; updateProfile; listStudents; createStudent; getStudent; updateStudent; archiveStudent; listClasss; createClass; getClass; updateClass; archiveClass,PLANNED_NOT_RUN
+FR-004,UC02,G4,P0,AT-FR-004,Sửa từ 15/12 không đổi kỳ trước; chồng revision bị từ chối.,addRevision,PLANNED_NOT_RUN
+FR-005,UC03,G5,P0,AT-FR-005,Lịch tuần qua năm đúng; ngày CN=7; học bù liên kết buổi gốc.,listRules; createRule; getRule; updateRule; archiveRule; listBusys; createBusy; getBusy; updateBusy; archiveBusy; listLessons; setAttendance; createMakeup,PLANNED_NOT_RUN
+FR-006,UC03,G5,P0,AT-FR-006,Gap 30 phút đúng ranh giới; hai xác nhận đồng thời chỉ một thành công nếu xung đột.,listBusys; createBusy; getBusy; updateBusy; archiveBusy; checkCalendar; confirmApplication,PLANNED_NOT_RUN
+FR-007,UC04,G6,P0,AT-FR-007,"Thu trước 2tr, earned 1tr vẫn hiện cash 2tr; không tính trùng học bù.",setAttendance; createMakeup; financeSummary,PLANNED_NOT_RUN
+FR-008,UC04,G6,P0,AT-FR-008,Request replay không tạo tiền hai lần; refund không vượt receipt còn khả dụng.,listPayments; recordPayment; recordRefund,PLANNED_NOT_RUN
+FR-009,UC04,G6,P1,AT-FR-009,Tổng theo kỳ khớp ledger; không tự nhắn phụ huynh.,financeSummary,PLANNED_NOT_RUN
+FR-010,UC12,G7,P0,AT-FR-010,Import lại không trùng; sai schema reject; dữ liệu cũ không bị sửa.,previewImport; commitImport; exportWorkspace,PLANNED_NOT_RUN
+FR-011,UC14,G8,P0,AT-FR-011,Offline có dấu thời gian; logout xóa cache; không chạy lệnh nhạy cảm offline.,listNotifications; registerDevice,PLANNED_NOT_RUN
+FR-012,UC05,G9,P0,AT-FR-012,"Mơ hồ đơn vị học phí, số buổi hoặc lịch -> review; không suy diễn thành chắc chắn.",ingestText; listOpportunities,PLANNED_NOT_RUN
+FR-013,UC05,G9,P0,AT-FR-013,Mỗi reject/review có mã lý do; rule cá nhân có version; phí chưa rõ không coi miễn phí.,getProfile; updateProfile; simulateMatch,PLANNED_NOT_RUN
+FR-014,UC05,G9,P0,AT-FR-014,Simulator không có side effect; draft chỉ copy; mã lớp trùng khác trung gian không gộp.,listOpportunities; simulateMatch; previewDraft,PLANNED_NOT_RUN
+FR-015,UC06,G9,P0,AT-FR-015,Không tạo lớp khi chỉ SENT; tạo class+schedule+event một giao dịch; idempotent.,createApplication; transitionApplication; confirmApplication,PLANNED_NOT_RUN
+FR-016,UC13,G10,P0,AT-FR-016,Crash và timeout không phát lặp; stop chặn job chưa dispatch; không live mặc định.,listBots; controlBot,PLANNED_NOT_RUN
+FR-017,UC13,G10,P0,AT-FR-017,Capability chưa xác minh -> CAPABILITY_DISABLED; không nhận session legacy.,listCapabilities,PLANNED_NOT_RUN
+FR-018,UC07,G11,P1,AT-FR-018,Tệp chưa scan không tải; link đã revoke bị từ chối ở lần truy cập sau.,requestUpload; listDocuments; completeUpload; shareDocument; revokeShare; deleteDocument,PLANNED_NOT_RUN
+FR-019,UC14,G11,P1,AT-FR-019,Push lỗi vẫn thấy inbox; lockscreen không chứa CV/tên trẻ/thu nhập.,listNotifications; readNotification; registerDevice,PLANNED_NOT_RUN
+FR-020,UC08,G12,P0,AT-FR-020,"Chỉ manager xác nhận FILLED, một active assignment; reopen vô hiệu reply cũ.",createRecruitment; listRecruitments; createApplicant; listApplicants; transitionRecruitment,PLANNED_NOT_RUN
+FR-021,UC08,G12,P1,AT-FR-021,Không rõ ý định/lớp hoặc OPEN -> không phản hồi tự động.,replyPreview,PLANNED_NOT_RUN
+FR-022,UC10,G13,P0,AT-FR-022,"Admin mặc định không đọc raw message, CV, finance; stop có scope/audit.",adminHealth; adminStop,PLANNED_NOT_RUN
+FR-023,UC11,G14,P0,AT-FR-023,Webhook replay không gia hạn hai lần; expiry vẫn CRUD lương/lịch.,getEntitlements; verifyPurchase; appleWebhook; googleWebhook,PLANNED_NOT_RUN
+FR-024,UC11,G14,P1,AT-FR-024,Hai redemption cuối đồng thời không vượt quota; không sửa hồi tố.,Domain / UI / security / operational test,PLANNED_NOT_RUN
+FR-025,UC12,G3,P0,AT-FR-025,Xóa thu hồi session và stop; retention ngoại lệ có lý do; export có expiry.,requestPrivacy,PLANNED_NOT_RUN
+NFR-001,UC01,G2,P0,AT-NFR-001,"Contract tests PASS; 412 khi If-Match cũ, 409 khi idempotency payload khác.",Domain / UI / security / operational test,PLANNED_NOT_RUN
+NFR-002,UC09,G3,P0,AT-NFR-002,Test route+background cross-tenant; 0 critical/high chưa xử lý khi release.,Domain / UI / security / operational test,PLANNED_NOT_RUN
+NFR-003,UC10,G13,P0,AT-NFR-003,"Crash alert, quiet group không bị kết luận offline từ last message.",adminHealth; liveHealth; readyHealth,PLANNED_NOT_RUN
+NFR-004,UC12,G7,P0,AT-NFR-004,Restore drill RPO ≤1h/RTO ≤4h mục tiêu production; không tái sinh dữ liệu đã xóa.,Domain / UI / security / operational test,PLANNED_NOT_RUN
+NFR-005,UC14,G15,P1,AT-NFR-005,"Load profile 50 concurrent CRUD, 10 rps; xác nhận lại capacity trước scale.",Domain / UI / security / operational test,PLANNED_NOT_RUN
+NFR-006,UC05,G15,P0,AT-NFR-006,100% test bắt buộc PASS; 7 ngày soak; không external action trái quyền.,Domain / UI / security / operational test,PLANNED_NOT_RUN
+NFR-007,UC14,G15,P0,AT-NFR-007,"Kiểm tra device matrix, screen reader, deletion, billing sandbox; không claim approved.",Domain / UI / security / operational test,PLANNED_NOT_RUN

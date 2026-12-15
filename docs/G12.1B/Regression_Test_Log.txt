@@ -1,0 +1,1314 @@
+
+> zalo-auto-tutor-platform@0.11.0 test
+> node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/api.test.mjs tests/domain.test.mjs tests/reference.test.mjs tests/g1-contract.test.mjs tests/g2-foundation.test.mjs tests/g3-identity.test.mjs tests/g4-tutor.test.mjs tests/g5-calendar.test.mjs tests/g6-finance.test.mjs tests/g61-finance.test.mjs tests/g7-data.test.mjs tests/g8-mobile.test.mjs tests/g9-bot.test.mjs tests/g91-application.test.mjs tests/g10-worker.test.mjs
+
+TAP version 13
+# Subtest: local HTTP smoke: health, metadata, 404, 405
+ok 1 - local HTTP smoke: health, metadata, 404, 405
+  ---
+  duration_ms: 29.394427
+  type: 'test'
+  ...
+# Subtest: calendar rejects overlap
+ok 2 - calendar rejects overlap
+  ---
+  duration_ms: 1.132089
+  type: 'test'
+  ...
+# Subtest: calendar accepts exact gap
+ok 3 - calendar accepts exact gap
+  ---
+  duration_ms: 0.153382
+  type: 'test'
+  ...
+# Subtest: calendar detects one minute gap violation
+ok 4 - calendar detects one minute gap violation
+  ---
+  duration_ms: 0.186511
+  type: 'test'
+  ...
+# Subtest: calendar handles Sunday to Monday
+ok 5 - calendar handles Sunday to Monday
+  ---
+  duration_ms: 0.274975
+  type: 'test'
+  ...
+# Subtest: calendar rejects invalid slots
+ok 6 - calendar rejects invalid slots
+  ---
+  duration_ms: 0.420274
+  type: 'test'
+  ...
+# Subtest: finance separates receipts and refunds
+ok 7 - finance separates receipts and refunds
+  ---
+  duration_ms: 0.216838
+  type: 'test'
+  ...
+# Subtest: finance rejects duplicate entries
+ok 8 - finance rejects duplicate entries
+  ---
+  duration_ms: 0.178399
+  type: 'test'
+  ...
+# Subtest: finance rejects fractional VND
+ok 9 - finance rejects fractional VND
+  ---
+  duration_ms: 1.479934
+  type: 'test'
+  ...
+# Subtest: application cannot skip review
+ok 10 - application cannot skip review
+  ---
+  duration_ms: 0.443519
+  type: 'test'
+  ...
+# Subtest: application requires explicit confirmation
+ok 11 - application requires explicit confirmation
+  ---
+  duration_ms: 0.428948
+  type: 'test'
+  ...
+# Subtest: application local confirmation
+ok 12 - application local confirmation
+  ---
+  duration_ms: 0.186182
+  type: 'test'
+  ...
+# Subtest: mock never delivers messages
+ok 13 - mock never delivers messages
+  ---
+  duration_ms: 0.099741
+  type: 'test'
+  ...
+# Subtest: G1: all 14 work items have design artifacts
+ok 14 - G1: all 14 work items have design artifacts
+  ---
+  duration_ms: 1.230097
+  type: 'test'
+  ...
+# Subtest: G1: requirements and test IDs unique and traced
+ok 15 - G1: requirements and test IDs unique and traced
+  ---
+  duration_ms: 0.552184
+  type: 'test'
+  ...
+# Subtest: G1: OpenAPI operation IDs unique, requirement links valid
+ok 16 - G1: OpenAPI operation IDs unique, requirement links valid
+  ---
+  duration_ms: 0.248796
+  type: 'test'
+  ...
+# Subtest: G1: all local OpenAPI refs resolve
+ok 17 - G1: all local OpenAPI refs resolve
+  ---
+  duration_ms: 3.757012
+  type: 'test'
+  ...
+# Subtest: G1: workspace selector and path params required
+ok 18 - G1: workspace selector and path params required
+  ---
+  duration_ms: 1.54295
+  type: 'test'
+  ...
+# Subtest: G1: no live send API; drafts explicitly not delivered
+ok 19 - G1: no live send API; drafts explicitly not delivered
+  ---
+  duration_ms: 0.315876
+  type: 'test'
+  ...
+# Subtest: G1: tenant model contains workspace keys and scoped primary identity
+ok 20 - G1: tenant model contains workspace keys and scoped primary identity
+  ---
+  duration_ms: 0.308555
+  type: 'test'
+  ...
+# Subtest: G1: all state machine transition and guard references exist
+ok 21 - G1: all state machine transition and guard references exist
+  ---
+  duration_ms: 0.433134
+  type: 'test'
+  ...
+# Subtest: G1: application confirmation and recruitment reopen guarded
+ok 22 - G1: application confirmation and recruitment reopen guarded
+  ---
+  duration_ms: 0.347655
+  type: 'test'
+  ...
+# Subtest: G1: external capability gates fail closed
+ok 23 - G1: external capability gates fail closed
+  ---
+  duration_ms: 0.506284
+  type: 'test'
+  ...
+# Subtest: G10 manual import consent and strict source gate
+ok 24 - G10 manual import consent and strict source gate
+  ---
+  duration_ms: 2.997355
+  type: 'test'
+  ...
+# Subtest: G10 stable event identity and changed message detection
+ok 25 - G10 stable event identity and changed message detection
+  ---
+  duration_ms: 1.094042
+  type: 'test'
+  ...
+# Subtest: G10 enable control only accepts boolean
+ok 26 - G10 enable control only accepts boolean
+  ---
+  duration_ms: 0.375467
+  type: 'test'
+  ...
+# Subtest: G10 pending due boundary and expiry
+ok 27 - G10 pending due boundary and expiry
+  ---
+  duration_ms: 0.216247
+  type: 'test'
+  ...
+# Subtest: G10 crashed lease becomes reclaimable exactly on expiry
+ok 28 - G10 crashed lease becomes reclaimable exactly on expiry
+  ---
+  duration_ms: 0.299973
+  type: 'test'
+  ...
+# Subtest: G10 fifth expired lease becomes dead, never sixth attempt
+ok 29 - G10 fifth expired lease becomes dead, never sixth attempt
+  ---
+  duration_ms: 0.135234
+  type: 'test'
+  ...
+# Subtest: G10 bounded exponential retry and terminal conditions
+ok 30 - G10 bounded exponential retry and terminal conditions
+  ---
+  duration_ms: 0.759347
+  type: 'test'
+  ...
+# Subtest: G10 terminal rows do not reclaim and stale tokens cannot finalize
+ok 31 - G10 terminal rows do not reclaim and stale tokens cannot finalize
+  ---
+  duration_ms: 0.197278
+  type: 'test'
+  ...
+# Subtest: G10 notification only for new match or review, not duplicate or rejected
+ok 32 - G10 notification only for new match or review, not duplicate or rejected
+  ---
+  duration_ms: 0.539064
+  type: 'test'
+  ...
+# Subtest: G10 external provider and push capability remains closed
+ok 33 - G10 external provider and push capability remains closed
+  ---
+  duration_ms: 0.623221
+  type: 'test'
+  ...
+# Subtest: G10 RLS, uniqueness, terminal payload scrub constraints and minimum grants (static)
+ok 34 - G10 RLS, uniqueness, terminal payload scrub constraints and minimum grants (static)
+  ---
+  duration_ms: 1.049785
+  type: 'test'
+  ...
+# Subtest: G10 trusted runner, shared transaction, stop and payload redaction (static)
+ok 35 - G10 trusted runner, shared transaction, stop and payload redaction (static)
+  ---
+  duration_ms: 0.316918
+  type: 'test'
+  ...
+# Subtest: G2 config defaults to loopback and rejects missing db
+ok 36 - G2 config defaults to loopback and rejects missing db
+  ---
+  duration_ms: 1.17218
+  type: 'test'
+  ...
+# Subtest: G2 config denies live capability and production
+ok 37 - G2 config denies live capability and production
+  ---
+  duration_ms: 0.21196
+  type: 'test'
+  ...
+# Subtest: G2 config rejects remote db and migrator, test cannot point to dev
+ok 38 - G2 config rejects remote db and migrator, test cannot point to dev
+  ---
+  duration_ms: 0.288876
+  type: 'test'
+  ...
+# Subtest: G2 config errors never include database secret
+ok 39 - G2 config errors never include database secret
+  ---
+  duration_ms: 0.296077
+  type: 'test'
+  ...
+# Subtest: G2 optimistic version semantics
+ok 40 - G2 optimistic version semantics
+  ---
+  duration_ms: 0.510821
+  type: 'test'
+  ...
+# Subtest: G2 idempotency canonical hash and array order
+ok 41 - G2 idempotency canonical hash and array order
+  ---
+  duration_ms: 0.605785
+  type: 'test'
+  ...
+# Subtest: G2 idempotency key and replay conflict
+ok 42 - G2 idempotency key and replay conflict
+  ---
+  duration_ms: 0.260643
+  type: 'test'
+  ...
+# Subtest: G2 safe errors and request correlation
+ok 43 - G2 safe errors and request correlation
+  ---
+  duration_ms: 0.924786
+  type: 'test'
+  ...
+# Subtest: G2 metadata remains non-production
+ok 44 - G2 metadata remains non-production
+  ---
+  duration_ms: 0.237038
+  type: 'test'
+  ...
+# Subtest: G2 schema physical slice and SQL RLS structure (static)
+ok 45 - G2 schema physical slice and SQL RLS structure (static)
+  ---
+  duration_ms: 0.744554
+  type: 'test'
+  ...
+# Subtest: G2 API contract routes and isolation wiring (static)
+ok 46 - G2 API contract routes and isolation wiring (static)
+  ---
+  duration_ms: 0.236898
+  type: 'test'
+  ...
+# Subtest: G3 normalize email and reject malformed input
+ok 47 - G3 normalize email and reject malformed input
+  ---
+  duration_ms: 1.871746
+  type: 'test'
+  ...
+# Subtest: G3 validates password length without trimming
+ok 48 - G3 validates password length without trimming
+  ---
+  duration_ms: 0.242386
+  type: 'test'
+  ...
+# Subtest: G3 rejects extra and missing body fields
+ok 49 - G3 rejects extra and missing body fields
+  ---
+  duration_ms: 0.6694
+  type: 'test'
+  ...
+# Subtest: G3 token purpose, shape and bearer authentication
+ok 50 - G3 token purpose, shape and bearer authentication
+  ---
+  duration_ms: 5.594527
+  type: 'test'
+  ...
+# Subtest: G3 real scrypt salted hash and wrong-password rejection
+ok 51 - G3 real scrypt salted hash and wrong-password rejection
+  ---
+  duration_ms: 2259.82863
+  type: 'test'
+  ...
+# Subtest: G3 refresh state rejects expiry/revocation and detects reuse
+ok 52 - G3 refresh state rejects expiry/revocation and detects reuse
+  ---
+  duration_ms: 0.353594
+  type: 'test'
+  ...
+# Subtest: G3 token TTL is bounded
+ok 53 - G3 token TTL is bounded
+  ---
+  duration_ms: 0.108684
+  type: 'test'
+  ...
+# Subtest: G3 staff cannot promote themselves to owner
+ok 54 - G3 staff cannot promote themselves to owner
+  ---
+  duration_ms: 0.27161
+  type: 'test'
+  ...
+# Subtest: G3 local rate limiter expires and bounds storage
+ok 55 - G3 local rate limiter expires and bounds storage
+  ---
+  duration_ms: 0.401907
+  type: 'test'
+  ...
+# Subtest: G3 pagination rejects invalid limits and cursors
+ok 56 - G3 pagination rejects invalid limits and cursors
+  ---
+  duration_ms: 0.613466
+  type: 'test'
+  ...
+# Subtest: G3 migration and RLS scope structure (static)
+ok 57 - G3 migration and RLS scope structure (static)
+  ---
+  duration_ms: 0.580536
+  type: 'test'
+  ...
+# Subtest: G3 identity wiring and no external email integration (static)
+ok 58 - G3 identity wiring and no external email integration (static)
+  ---
+  duration_ms: 0.215125
+  type: 'test'
+  ...
+# Subtest: G4 profile defaults preserve personal calendar settings
+ok 59 - G4 profile defaults preserve personal calendar settings
+  ---
+  duration_ms: 3.169815
+  type: 'test'
+  ...
+# Subtest: G4 profile normalization and modes
+ok 60 - G4 profile normalization and modes
+  ---
+  duration_ms: 1.835651
+  type: 'test'
+  ...
+# Subtest: G4 student alias and optional guardian update
+ok 61 - G4 student alias and optional guardian update
+  ---
+  duration_ms: 0.424541
+  type: 'test'
+  ...
+# Subtest: G4 guardian encryption roundtrip, random IV and scope binding
+ok 62 - G4 guardian encryption roundtrip, random IV and scope binding
+  ---
+  duration_ms: 2.007681
+  type: 'test'
+  ...
+# Subtest: G4 tampered ciphertext fails closed
+ok 63 - G4 tampered ciphertext fails closed
+  ---
+  duration_ms: 0.518843
+  type: 'test'
+  ...
+# Subtest: G4 dates reject rollover and timezone conversion is explicit
+ok 64 - G4 dates reject rollover and timezone conversion is explicit
+  ---
+  duration_ms: 1.02644
+  type: 'test'
+  ...
+# Subtest: G4 VND safe integer and policy validation
+ok 65 - G4 VND safe integer and policy validation
+  ---
+  duration_ms: 0.725806
+  type: 'test'
+  ...
+# Subtest: G4 price revision append only future with strict boundary
+ok 66 - G4 price revision append only future with strict boundary
+  ---
+  duration_ms: 0.442258
+  type: 'test'
+  ...
+# Subtest: G4 class state transitions and ended terminal
+ok 67 - G4 class state transitions and ended terminal
+  ---
+  duration_ms: 0.745665
+  type: 'test'
+  ...
+# Subtest: G4 search and filter bounds
+ok 68 - G4 search and filter bounds
+  ---
+  duration_ms: 0.679456
+  type: 'test'
+  ...
+# Subtest: G4 migration personal RLS, scoped FKs and revision exclusion (static)
+ok 69 - G4 migration personal RLS, scoped FKs and revision exclusion (static)
+  ---
+  duration_ms: 0.66213
+  type: 'test'
+  ...
+# Subtest: G4 actor scope, atomic class creation and replay wiring (static)
+ok 70 - G4 actor scope, atomic class creation and replay wiring (static)
+  ---
+  duration_ms: 0.378621
+  type: 'test'
+  ...
+# Subtest: G4 guardian list does not expose contact; readiness covers new tables (static)
+ok 71 - G4 guardian list does not expose contact; readiness covers new tables (static)
+  ---
+  duration_ms: 0.282257
+  type: 'test'
+  ...
+# Subtest: G5 ISO weekdays, leap dates and half-open window
+ok 72 - G5 ISO weekdays, leap dates and half-open window
+  ---
+  duration_ms: 2.552984
+  type: 'test'
+  ...
+# Subtest: G5 minute and weekly input validation
+ok 73 - G5 minute and weekly input validation
+  ---
+  duration_ms: 0.661148
+  type: 'test'
+  ...
+# Subtest: G5 30 minute exact boundary and cross midnight
+ok 74 - G5 30 minute exact boundary and cross midnight
+  ---
+  duration_ms: 0.155775
+  type: 'test'
+  ...
+# Subtest: G5 all requested sessions and internal conflicts checked
+ok 75 - G5 all requested sessions and internal conflicts checked
+  ---
+  duration_ms: 0.167072
+  type: 'test'
+  ...
+# Subtest: G5 recurrence respects effective date and multiple sessions
+ok 76 - G5 recurrence respects effective date and multiple sessions
+  ---
+  duration_ms: 6.695809
+  type: 'test'
+  ...
+# Subtest: G5 class start, pause, resume, end, same-day status precedence
+ok 77 - G5 class start, pause, resume, end, same-day status precedence
+  ---
+  duration_ms: 0.320664
+  type: 'test'
+  ...
+# Subtest: G5 empty revision ends schedule without rewriting past
+ok 78 - G5 empty revision ends schedule without rewriting past
+  ---
+  duration_ms: 0.156557
+  type: 'test'
+  ...
+# Subtest: G5 recurring busy honors dates and weekdays
+ok 79 - G5 recurring busy honors dates and weekdays
+  ---
+  duration_ms: 0.256006
+  type: 'test'
+  ...
+# Subtest: G5 absence visible historically but not blocking; makeup policy
+ok 80 - G5 absence visible historically but not blocking; makeup policy
+  ---
+  duration_ms: 0.527907
+  type: 'test'
+  ...
+# Subtest: G5 reservation expires at boundary and released never blocks
+ok 81 - G5 reservation expires at boundary and released never blocks
+  ---
+  duration_ms: 0.475898
+  type: 'test'
+  ...
+# Subtest: G5 availability merges busy ranges, respects gap, duration, previous day
+ok 82 - G5 availability merges busy ranges, respects gap, duration, previous day
+  ---
+  duration_ms: 0.325761
+  type: 'test'
+  ...
+# Subtest: G5 horizon and VN time fail closed
+ok 83 - G5 horizon and VN time fail closed
+  ---
+  duration_ms: 0.222296
+  type: 'test'
+  ...
+# Subtest: G5 validates attendance, busy and TTL request payloads
+ok 84 - G5 validates attendance, busy and TTL request payloads
+  ---
+  duration_ms: 0.512084
+  type: 'test'
+  ...
+# Subtest: G5 SQL RLS and constrained exception identity (static)
+ok 85 - G5 SQL RLS and constrained exception identity (static)
+  ---
+  duration_ms: 0.404691
+  type: 'test'
+  ...
+# Subtest: G5 same workspace transaction for reservation, revisions and resume (static)
+ok 86 - G5 same workspace transaction for reservation, revisions and resume (static)
+  ---
+  duration_ms: 0.202936
+  type: 'test'
+  ...
+# Subtest: G5 incomplete schedule fails closed for matching, empty rule is explicit
+ok 87 - G5 incomplete schedule fails closed for matching, empty rule is explicit
+  ---
+  duration_ms: 0.296227
+  type: 'test'
+  ...
+# Subtest: G5 recorded past lesson and explicit makeup survive class pause
+ok 88 - G5 recorded past lesson and explicit makeup survive class pause
+  ---
+  duration_ms: 0.900058
+  type: 'test'
+  ...
+# Subtest: G6 month boundaries leap year and report maximum
+ok 89 - G6 month boundaries leap year and report maximum
+  ---
+  duration_ms: 2.575508
+  type: 'test'
+  ...
+# Subtest: G6 per-session distinguishes forecast, elapsed, earned and due
+ok 90 - G6 per-session distinguishes forecast, elapsed, earned and due
+  ---
+  duration_ms: 8.481965
+  type: 'test'
+  ...
+# Subtest: G6 golden monthly advance 2m, 4 of 8 lessons attended
+ok 91 - G6 golden monthly advance 2m, 4 of 8 lessons attended
+  ---
+  duration_ms: 0.734139
+  type: 'test'
+  ...
+# Subtest: G6 monthly amount fixed, no implicit proration and future month not due
+ok 92 - G6 monthly amount fixed, no implicit proration and future month not due
+  ---
+  duration_ms: 1.44414
+  type: 'test'
+  ...
+# Subtest: G6 monthly fee change only on new month, old mixed periods reject
+ok 93 - G6 monthly fee change only on new month, old mixed periods reject
+  ---
+  duration_ms: 0.685004
+  type: 'test'
+  ...
+# Subtest: G6 effective price change per session does not rewrite earlier lessons
+ok 94 - G6 effective price change per session does not rewrite earlier lessons
+  ---
+  duration_ms: 0.466845
+  type: 'test'
+  ...
+# Subtest: G6 hourly rate rounded once per original session
+ok 95 - G6 hourly rate rounded once per original session
+  ---
+  duration_ms: 0.54321
+  type: 'test'
+  ...
+# Subtest: G6 free absence no charge, charged absence counts only when ended
+ok 96 - G6 free absence no charge, charged absence counts only when ended
+  ---
+  duration_ms: 0.553236
+  type: 'test'
+  ...
+# Subtest: G6 cross-month makeup uses original obligation and price only once
+ok 97 - G6 cross-month makeup uses original obligation and price only once
+  ---
+  duration_ms: 2.205079
+  type: 'test'
+  ...
+# Subtest: G6 planned makeup not due before end; free makeup no fee
+ok 98 - G6 planned makeup not due before end; free makeup no fee
+  ---
+  duration_ms: 5.099448
+  type: 'test'
+  ...
+# Subtest: G6 pause ends projected scheduled sessions; no price or schedule guessing
+ok 99 - G6 pause ends projected scheduled sessions; no price or schedule guessing
+  ---
+  duration_ms: 1.808269
+  type: 'test'
+  ...
+# Subtest: G6 monthly allocation distributes integer remainder exactly
+ok 100 - G6 monthly allocation distributes integer remainder exactly
+  ---
+  duration_ms: 1.25861
+  type: 'test'
+  ...
+# Subtest: G6 invoice partial receipt, refund and discount golden case
+ok 101 - G6 invoice partial receipt, refund and discount golden case
+  ---
+  duration_ms: 0.328777
+  type: 'test'
+  ...
+# Subtest: G6 credit allocation/refund not counted as cash twice
+ok 102 - G6 credit allocation/refund not counted as cash twice
+  ---
+  duration_ms: 0.356899
+  type: 'test'
+  ...
+# Subtest: G6 invalid over-allocation and over-refund fail closed
+ok 103 - G6 invalid over-allocation and over-refund fail closed
+  ---
+  duration_ms: 0.272882
+  type: 'test'
+  ...
+# Subtest: G6 cash dates distinct from invoice period and expense
+ok 104 - G6 cash dates distinct from invoice period and expense
+  ---
+  duration_ms: 0.162615
+  type: 'test'
+  ...
+# Subtest: G6 VND safe limits, explicit date and restricted fields
+ok 105 - G6 VND safe limits, explicit date and restricted fields
+  ---
+  duration_ms: 1.423379
+  type: 'test'
+  ...
+# Subtest: G6 SQL append-only and class-scoped foreign keys (static)
+ok 106 - G6 SQL append-only and class-scoped foreign keys (static)
+  ---
+  duration_ms: 0.452072
+  type: 'test'
+  ...
+# Subtest: G6 all writes use workspace transaction, replay and audit (static)
+ok 107 - G6 all writes use workspace transaction, replay and audit (static)
+  ---
+  duration_ms: 0.227614
+  type: 'test'
+  ...
+# Subtest: G6.1 discount reversal restores debt
+ok 108 - G6.1 discount reversal restores debt
+  ---
+  duration_ms: 1.208164
+  type: 'test'
+  ...
+# Subtest: G6.1 surcharge adds debt, reversal restores original
+ok 109 - G6.1 surcharge adds debt, reversal restores original
+  ---
+  duration_ms: 0.297239
+  type: 'test'
+  ...
+# Subtest: G6.1 reject reversal that invalidates existing payment
+ok 110 - G6.1 reject reversal that invalidates existing payment
+  ---
+  duration_ms: 0.762671
+  type: 'test'
+  ...
+# Subtest: G6.1 expense correction reduces expense without changing receipts
+ok 111 - G6.1 expense correction reduces expense without changing receipts
+  ---
+  duration_ms: 0.231419
+  type: 'test'
+  ...
+# Subtest: G6.1 reversal once and permitted types only
+ok 112 - G6.1 reversal once and permitted types only
+  ---
+  duration_ms: 0.304009
+  type: 'test'
+  ...
+# Subtest: G6.1 cash close blocks backdating, not current month
+ok 113 - G6.1 cash close blocks backdating, not current month
+  ---
+  duration_ms: 0.731965
+  type: 'test'
+  ...
+# Subtest: G6.1 package count/expiry and validation
+ok 114 - G6.1 package count/expiry and validation
+  ---
+  duration_ms: 1.00692
+  type: 'test'
+  ...
+# Subtest: G6.1 confirmed lesson and makeup, deny planned or expired
+ok 115 - G6.1 confirmed lesson and makeup, deny planned or expired
+  ---
+  duration_ms: 0.441096
+  type: 'test'
+  ...
+# Subtest: G6.1 no switching between package and standard billing
+ok 116 - G6.1 no switching between package and standard billing
+  ---
+  duration_ms: 0.445152
+  type: 'test'
+  ...
+# Subtest: G6.1 static SQL scope and dedup constraints
+ok 117 - G6.1 static SQL scope and dedup constraints
+  ---
+  duration_ms: 0.78874
+  type: 'test'
+  ...
+# Subtest: G7 starter schema and exact counts
+ok 118 - G7 starter schema and exact counts
+  ---
+  duration_ms: 2.981461
+  type: 'test'
+  ...
+# Subtest: G7 refuse full exports and unknown fields
+ok 119 - G7 refuse full exports and unknown fields
+  ---
+  duration_ms: 0.360043
+  type: 'test'
+  ...
+# Subtest: G7 duplicate source and business row denied
+ok 120 - G7 duplicate source and business row denied
+  ---
+  duration_ms: 0.419093
+  type: 'test'
+  ...
+# Subtest: G7 missing student link denied
+ok 121 - G7 missing student link denied
+  ---
+  duration_ms: 0.187352
+  type: 'test'
+  ...
+# Subtest: G7 monetary and calendar validation
+ok 122 - G7 monetary and calendar validation
+  ---
+  duration_ms: 0.280253
+  type: 'test'
+  ...
+# Subtest: G7 dry run digest normalizes order and prevents changed document
+ok 123 - G7 dry run digest normalizes order and prevents changed document
+  ---
+  duration_ms: 0.754159
+  type: 'test'
+  ...
+# Subtest: G7 nonempty import denied except exact replay
+ok 124 - G7 nonempty import denied except exact replay
+  ---
+  duration_ms: 0.167082
+  type: 'test'
+  ...
+# Subtest: G7 export preserves BigInt exactness and checksum
+ok 125 - G7 export preserves BigInt exactness and checksum
+  ---
+  duration_ms: 0.362427
+  type: 'test'
+  ...
+# Subtest: G7 export limits fail closed and contacts opt in
+ok 126 - G7 export limits fail closed and contacts opt in
+  ---
+  duration_ms: 0.339533
+  type: 'test'
+  ...
+# Subtest: G7 workbook OOXML ZIP, literal formula-looking text and Unicode
+ok 127 - G7 workbook OOXML ZIP, literal formula-looking text and Unicode
+  ---
+  duration_ms: 1.806147
+  type: 'test'
+  ...
+# Subtest: G7 authenticated encryption round trip
+ok 128 - G7 authenticated encryption round trip
+  ---
+  duration_ms: 1.337068
+  type: 'test'
+  ...
+# Subtest: G7 reject wrong key, header mutation and ciphertext mutation
+ok 129 - G7 reject wrong key, header mutation and ciphertext mutation
+  ---
+  duration_ms: 0.548608
+  type: 'test'
+  ...
+# Subtest: G7 reject malformed dump, truncated envelope and bad source
+ok 130 - G7 reject malformed dump, truncated envelope and bad source
+  ---
+  duration_ms: 0.252822
+  type: 'test'
+  ...
+# Subtest: G7 source gate: scoped data export, proof, no credential selection and safe restore
+ok 131 - G7 source gate: scoped data export, proof, no credential selection and safe restore
+  ---
+  duration_ms: 0.217238
+  type: 'test'
+  ...
+# Subtest: G7 legacy V6 inventory maps weekdays and preserves receipt total without importing money
+ok 132 - G7 legacy V6 inventory maps weekdays and preserves receipt total without importing money
+  ---
+  duration_ms: 0.837474
+  type: 'test'
+  ...
+# Subtest: G7 legacy advance semantics refuse fixed-month conversion and invalid receipt
+ok 133 - G7 legacy advance semantics refuse fixed-month conversion and invalid receipt
+  ---
+  duration_ms: 0.23162
+  type: 'test'
+  ...
+# Subtest: G8 mobile uses existing identity routes and no external provider
+ok 134 - G8 mobile uses existing identity routes and no external provider
+  ---
+  duration_ms: 1.144027
+  type: 'test'
+  ...
+# Subtest: G8 scoped read paths exist in G4–G6.1
+ok 135 - G8 scoped read paths exist in G4–G6.1
+  ---
+  duration_ms: 0.838627
+  type: 'test'
+  ...
+# Subtest: G8 secure transport and refresh guards are present (static)
+ok 136 - G8 secure transport and refresh guards are present (static)
+  ---
+  duration_ms: 0.269096
+  type: 'test'
+  ...
+# Subtest: G8 Android generated template hardening operates on synthetic files
+ok 137 - G8 Android generated template hardening operates on synthetic files
+  ---
+  duration_ms: 2.949282
+  type: 'test'
+  ...
+# Subtest: G8 iOS template patch adds entitlements without global ATS bypass
+ok 138 - G8 iOS template patch adds entitlements without global ATS bypass
+  ---
+  duration_ms: 1.041002
+  type: 'test'
+  ...
+# Subtest: G8 Flutter test and CI scaffolding present; production gate remains closed
+ok 139 - G8 Flutter test and CI scaffolding present; production gate remains closed
+  ---
+  duration_ms: 1.13945
+  type: 'test'
+  ...
+# Subtest: G9 money strict VND and units
+ok 140 - G9 money strict VND and units
+  ---
+  duration_ms: 1.349547
+  type: 'test'
+  ...
+# Subtest: G9 legacy Vietnamese days map ISO
+ok 141 - G9 legacy Vietnamese days map ISO
+  ---
+  duration_ms: 0.803543
+  type: 'test'
+  ...
+# Subtest: G9 structured post parses subject role pay fee and exact evening
+ok 142 - G9 structured post parses subject role pay fee and exact evening
+  ---
+  duration_ms: 8.189674
+  type: 'test'
+  ...
+# Subtest: G9 flexible legacy evening CN shared clock and full count
+ok 143 - G9 flexible legacy evening CN shared clock and full count
+  ---
+  duration_ms: 1.041372
+  type: 'test'
+  ...
+# Subtest: G9 flexible default evening and daytime ranges
+ok 144 - G9 flexible default evening and daytime ranges
+  ---
+  duration_ms: 0.8411
+  type: 'test'
+  ...
+# Subtest: G9 two separate posts and multi-subject review
+ok 145 - G9 two separate posts and multi-subject review
+  ---
+  duration_ms: 0.803313
+  type: 'test'
+  ...
+# Subtest: G9 compact role and bundle pay
+ok 146 - G9 compact role and bundle pay
+  ---
+  duration_ms: 0.574558
+  type: 'test'
+  ...
+# Subtest: G9 full schedule rejects if one of two fixed days blocked in week 4
+ok 147 - G9 full schedule rejects if one of two fixed days blocked in week 4
+  ---
+  duration_ms: 0.773077
+  type: 'test'
+  ...
+# Subtest: G9 exact 30 minute gap and 29 minute gap
+ok 148 - G9 exact 30 minute gap and 29 minute gap
+  ---
+  duration_ms: 0.970015
+  type: 'test'
+  ...
+# Subtest: G9 incomplete calendar never matches
+ok 149 - G9 incomplete calendar never matches
+  ---
+  duration_ms: 0.91418
+  type: 'test'
+  ...
+# Subtest: G9 filter source, disabled, role, gender and pay
+ok 150 - G9 filter source, disabled, role, gender and pay
+  ---
+  duration_ms: 2.468617
+  type: 'test'
+  ...
+# Subtest: G9 monthly pay not converted using fake four weeks
+ok 151 - G9 monthly pay not converted using fake four weeks
+  ---
+  duration_ms: 1.27186
+  type: 'test'
+  ...
+# Subtest: G9 fee limit, unknown fee review, free priority
+ok 152 - G9 fee limit, unknown fee review, free priority
+  ---
+  duration_ms: 1.040551
+  type: 'test'
+  ...
+# Subtest: G9 unknown schedule and mode fail closed
+ok 153 - G9 unknown schedule and mode fail closed
+  ---
+  duration_ms: 0.25841
+  type: 'test'
+  ...
+# Subtest: G9 offline exact area filter and travel review
+ok 154 - G9 offline exact area filter and travel review
+  ---
+  duration_ms: 17.682806
+  type: 'test'
+  ...
+# Subtest: G9 config validation rejects arbitrary live flags and limits
+ok 155 - G9 config validation rejects arbitrary live flags and limits
+  ---
+  duration_ms: 1.354465
+  type: 'test'
+  ...
+# Subtest: G9 draft is local text and no delivery
+ok 156 - G9 draft is local text and no delivery
+  ---
+  duration_ms: 1.389918
+  type: 'test'
+  ...
+# Subtest: G9 tenant policies and append-only history, no provider
+ok 157 - G9 tenant policies and append-only history, no provider
+  ---
+  duration_ms: 1.396959
+  type: 'test'
+  ...
+# Subtest: G9 implicit evening and ambiguous pay range require review
+ok 158 - G9 implicit evening and ambiguous pay range require review
+  ---
+  duration_ms: 1.56942
+  type: 'test'
+  ...
+# Subtest: G9.1 explicit manual submission, no implicit send
+ok 159 - G9.1 explicit manual submission, no implicit send
+  ---
+  duration_ms: 1.248485
+  type: 'test'
+  ...
+# Subtest: G9.1 hold exactly 4 weeks over all weekdays
+ok 160 - G9.1 hold exactly 4 weeks over all weekdays
+  ---
+  duration_ms: 3.690942
+  type: 'test'
+  ...
+# Subtest: G9.1 expiry boundary and released hold
+ok 161 - G9.1 expiry boundary and released hold
+  ---
+  duration_ms: 0.200012
+  type: 'test'
+  ...
+# Subtest: G9.1 explicit assignment and no backdated start
+ok 162 - G9.1 explicit assignment and no backdated start
+  ---
+  duration_ms: 0.460746
+  type: 'test'
+  ...
+# Subtest: G9.1 first calendar month exact, explicit fee basis not automatic cash
+ok 163 - G9.1 first calendar month exact, explicit fee basis not automatic cash
+  ---
+  duration_ms: 1.20565
+  type: 'test'
+  ...
+# Subtest: G9.1 free fee and hourly rounding agree with G6
+ok 164 - G9.1 free fee and hourly rounding agree with G6
+  ---
+  duration_ms: 0.407275
+  type: 'test'
+  ...
+# Subtest: G9.1 monthly/bundle terms never silently converted
+ok 165 - G9.1 monthly/bundle terms never silently converted
+  ---
+  duration_ms: 0.289457
+  type: 'test'
+  ...
+# Subtest: G9.1 actual expense requires affirmative payment and valid date
+ok 166 - G9.1 actual expense requires affirmative payment and valid date
+  ---
+  duration_ms: 0.209407
+  type: 'test'
+  ...
+# Subtest: G9.1 RLS, unique identity, scoped FK and export, no network delivery
+ok 167 - G9.1 RLS, unique identity, scoped FK and export, no network delivery
+  ---
+  duration_ms: 0.877755
+  type: 'test'
+  ...
+# Subtest: legacy reference parses synthetic class
+ok 168 - legacy reference parses synthetic class
+  ---
+  duration_ms: 6.14014
+  type: 'test'
+  ...
+# Subtest: legacy reference splits multiple subjects
+ok 169 - legacy reference splits multiple subjects
+  ---
+  duration_ms: 1.707918
+  type: 'test'
+  ...
+# Subtest: legacy reference 30-minute boundary
+ok 170 - legacy reference 30-minute boundary
+  ---
+  duration_ms: 0.175235
+  type: 'test'
+  ...
+1..170
+# tests 170
+# suites 0
+# pass 170
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2686.269671
+TAP version 13
+# Subtest: G10.2 disabled by default and requires explicit mapping
+ok 1 - G10.2 disabled by default and requires explicit mapping
+  ---
+  duration_ms: 1.585554
+  type: 'test'
+  ...
+# Subtest: G10.2 official signed raw GMF text only, manual endpoint cannot spoof provider
+ok 2 - G10.2 official signed raw GMF text only, manual endpoint cannot spoof provider
+  ---
+  duration_ms: 1.626505
+  type: 'test'
+  ...
+# Subtest: G10.2 changed bytes, incorrect signature, timestamp and tenant IDs denied
+ok 3 - G10.2 changed bytes, incorrect signature, timestamp and tenant IDs denied
+  ---
+  duration_ms: 0.620027
+  type: 'test'
+  ...
+# Subtest: G10.2 stable duplicate event identity, changed message digest differs
+ok 4 - G10.2 stable duplicate event identity, changed message digest differs
+  ---
+  duration_ms: 0.763953
+  type: 'test'
+  ...
+# Subtest: G10.2 nontext and OA outgoing ignored, attachments not fetched
+ok 5 - G10.2 nontext and OA outgoing ignored, attachments not fetched
+  ---
+  duration_ms: 0.434226
+  type: 'test'
+  ...
+# Subtest: G10.3 device consent and token validation
+ok 6 - G10.3 device consent and token validation
+  ---
+  duration_ms: 0.328396
+  type: 'test'
+  ...
+# Subtest: G10.3 OAuth assertion has fixed audience/scope and valid signature
+ok 7 - G10.3 OAuth assertion has fixed audience/scope and valid signature
+  ---
+  duration_ms: 2.589199
+  type: 'test'
+  ...
+# Subtest: G10.3 generic push contains no class, group, contact or workspace information
+ok 8 - G10.3 generic push contains no class, group, contact or workspace information
+  ---
+  duration_ms: 0.690191
+  type: 'test'
+  ...
+# Subtest: G10.3 FCM mock OAuth + send, cached token and no redirects
+ok 9 - G10.3 FCM mock OAuth + send, cached token and no redirects
+  ---
+  duration_ms: 19.643154
+  type: 'test'
+  ...
+# Subtest: G10.3 ambiguous send timeout not retried and provider rejection recorded
+ok 10 - G10.3 ambiguous send timeout not retried and provider rejection recorded
+  ---
+  duration_ms: 6.507815
+  type: 'test'
+  ...
+# Subtest: G10.3 migration and export protect encrypted push token and preserve RLS
+ok 11 - G10.3 migration and export protect encrypted push token and preserve RLS
+  ---
+  duration_ms: 0.487767
+  type: 'test'
+  ...
+# Subtest: G10.1 candidate pins patched NestJS and Prisma; migration adapter pool bounded
+ok 12 - G10.1 candidate pins patched NestJS and Prisma; migration adapter pool bounded
+  ---
+  duration_ms: 0.240594
+  type: 'test'
+  ...
+# Subtest: G11.1 normal planned event has no exception identifier
+ok 13 - G11.1 normal planned event has no exception identifier
+  ---
+  duration_ms: 1.799267
+  type: 'test'
+  ...
+# Subtest: G11.1 free absence exposes scoped exception ID and version for makeup
+ok 14 - G11.1 free absence exposes scoped exception ID and version for makeup
+  ---
+  duration_ms: 4.882551
+  type: 'test'
+  ...
+# Subtest: G11.1 existing makeup is identified and original not offered for another
+ok 15 - G11.1 existing makeup is identified and original not offered for another
+  ---
+  duration_ms: 7.350406
+  type: 'test'
+  ...
+# Subtest: G11.1 matching output does not expose exception ID on attended lesson
+ok 16 - G11.1 matching output does not expose exception ID on attended lesson
+  ---
+  duration_ms: 0.469138
+  type: 'test'
+  ...
+# Subtest: G12 normalized recruitment and bounded amounts
+ok 17 - G12 normalized recruitment and bounded amounts
+  ---
+  duration_ms: 1.397459
+  type: 'test'
+  ...
+# Subtest: G12 candidate needs consent and minimal fields
+ok 18 - G12 candidate needs consent and minimal fields
+  ---
+  duration_ms: 0.306042
+  type: 'test'
+  ...
+# Subtest: G12 matching requires all declared conditions and human review
+ok 19 - G12 matching requires all declared conditions and human review
+  ---
+  duration_ms: 0.640306
+  type: 'test'
+  ...
+# Subtest: G12 manager gate and no viewer writes
+ok 20 - G12 manager gate and no viewer writes
+  ---
+  duration_ms: 0.449038
+  type: 'test'
+  ...
+# Subtest: G12 lifecycle cannot skip offer and can reopen
+ok 21 - G12 lifecycle cannot skip offer and can reopen
+  ---
+  duration_ms: 0.280784
+  type: 'test'
+  ...
+# Subtest: G12 explicit confirmations and applicant review limits
+ok 22 - G12 explicit confirmations and applicant review limits
+  ---
+  duration_ms: 0.232401
+  type: 'test'
+  ...
+# Subtest: G12 draft only after fill and exact application intent
+ok 23 - G12 draft only after fill and exact application intent
+  ---
+  duration_ms: 0.255345
+  type: 'test'
+  ...
+# Subtest: G12 schema RLS, tenant FK, unique active offer and assignment
+ok 24 - G12 schema RLS, tenant FK, unique active offer and assignment
+  ---
+  duration_ms: 0.444141
+  type: 'test'
+  ...
+# Subtest: G12 scoped transactions, no network side effects, readiness
+ok 25 - G12 scoped transactions, no network side effects, readiness
+  ---
+  duration_ms: 0.430029
+  type: 'test'
+  ...
+# Subtest: G12.1 fee requires explicit confirmation, integer positive amount and bounded kind
+ok 26 - G12.1 fee requires explicit confirmation, integer positive amount and bounded kind
+  ---
+  duration_ms: 1.778044
+  type: 'test'
+  ...
+# Subtest: G12.1 partial receipt and refund conserve net, no overpayment or overrefund
+ok 27 - G12.1 partial receipt and refund conserve net, no overpayment or overrefund
+  ---
+  duration_ms: 0.398642
+  type: 'test'
+  ...
+# Subtest: G12.1 summaries net receipts and only active outstanding
+ok 28 - G12.1 summaries net receipts and only active outstanding
+  ---
+  duration_ms: 0.323168
+  type: 'test'
+  ...
+# Subtest: G12.1 profile strict fields and bounded lengths
+ok 29 - G12.1 profile strict fields and bounded lengths
+  ---
+  duration_ms: 0.334034
+  type: 'test'
+  ...
+# Subtest: G12.1 CV needs separate consent and bounded professional summary, no contact or file
+ok 30 - G12.1 CV needs separate consent and bounded professional summary, no contact or file
+  ---
+  duration_ms: 0.477912
+  type: 'test'
+  ...
+# Subtest: G12.1 summary export requires explicit confirmation
+ok 31 - G12.1 summary export requires explicit confirmation
+  ---
+  duration_ms: 0.276278
+  type: 'test'
+  ...
+# Subtest: G12.1 redaction explicit withdrawal, terminal status, no active assignment
+ok 32 - G12.1 redaction explicit withdrawal, terminal status, no active assignment
+  ---
+  duration_ms: 0.404291
+  type: 'test'
+  ...
+# Subtest: G12.1 ranking based only on six declared conditions; equal scores share rank
+ok 33 - G12.1 ranking based only on six declared conditions; equal scores share rank
+  ---
+  duration_ms: 8.596077
+  type: 'test'
+  ...
+# Subtest: G12.1 migration backfills legacy and enforces tenant FK, balance and append-only ledger
+ok 34 - G12.1 migration backfills legacy and enforces tenant FK, balance and append-only ledger
+  ---
+  duration_ms: 1.940038
+  type: 'test'
+  ...
+# Subtest: G12.1 finance uses locked org scope, version checks, audit, no network or candidate report
+ok 35 - G12.1 finance uses locked org scope, version checks, audit, no network or candidate report
+  ---
+  duration_ms: 0.647668
+  type: 'test'
+  ...
+# Subtest: G12.1B reply queue admits confirmed structured event only
+ok 36 - G12.1B reply queue admits confirmed structured event only
+  ---
+  duration_ms: 1.92777
+  type: 'test'
+  ...
+# Subtest: G12.1B no draft after expiry, changed version, reopened or missing assignment
+ok 37 - G12.1B no draft after expiry, changed version, reopened or missing assignment
+  ---
+  duration_ms: 0.459864
+  type: 'test'
+  ...
+# Subtest: G12.1B retention only known terminal closure >=90 days, never active or legacy unknown
+ok 38 - G12.1B retention only known terminal closure >=90 days, never active or legacy unknown
+  ---
+  duration_ms: 0.157017
+  type: 'test'
+  ...
+# Subtest: G12.1B retention confirmation bound to workspace, rows and versions
+ok 39 - G12.1B retention confirmation bound to workspace, rows and versions
+  ---
+  duration_ms: 8.072436
+  type: 'test'
+  ...
+# Subtest: G12.1B CV TXT bounded in bytes, normalized, separate consent, rejects binary and unexpected fields
+ok 40 - G12.1B CV TXT bounded in bytes, normalized, separate consent, rejects binary and unexpected fields
+  ---
+  duration_ms: 0.595819
+  type: 'test'
+  ...
+# Subtest: G12.1B CV encryption requires own key, binds org and applicant, rejects tampering
+ok 41 - G12.1B CV encryption requires own key, binds org and applicant, rejects tampering
+  ---
+  duration_ms: 1.457671
+  type: 'test'
+  ...
+# Subtest: G12.1B monthly report uses UTC+7 half-open range and signed net
+ok 42 - G12.1B monthly report uses UTC+7 half-open range and signed net
+  ---
+  duration_ms: 0.645194
+  type: 'test'
+  ...
+# Subtest: G12.1B new migration forces RLS, unique events, composite tenant FKs, encrypted CV only
+ok 43 - G12.1B new migration forces RLS, unique events, composite tenant FKs, encrypted CV only
+  ---
+  duration_ms: 0.611012
+  type: 'test'
+  ...
+# Subtest: G12.1B worker rechecks before draft, CV not included in lists, retention leaves finance ledger intact
+ok 44 - G12.1B worker rechecks before draft, CV not included in lists, retention leaves finance ledger intact
+  ---
+  duration_ms: 0.47004
+  type: 'test'
+  ...
+# Subtest: G12.1B worker and retention opt in separately, explicit confirm, fixed actor, at most daily
+ok 45 - G12.1B worker and retention opt in separately, explicit confirm, fixed actor, at most daily
+  ---
+  duration_ms: 0.568759
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 383.224302

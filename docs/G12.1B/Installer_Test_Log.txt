@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: G12.1B payload count and sha256
+ok 1 - G12.1B payload count and sha256
+  ---
+  duration_ms: 2.883744
+  type: 'test'
+  ...
+# Subtest: G12.1B plan applies only expected files, keeps lock and native config, repeated apply no-op
+ok 2 - G12.1B plan applies only expected files, keeps lock and native config, repeated apply no-op
+  ---
+  duration_ms: 23.530434
+  type: 'test'
+  ...
+# Subtest: G12.1B accepts baseline CRLF and already installed CRLF
+ok 3 - G12.1B accepts baseline CRLF and already installed CRLF
+  ---
+  duration_ms: 17.593276
+  type: 'test'
+  ...
+# Subtest: G12.1B rejects modified payload before applying
+ok 4 - G12.1B rejects modified payload before applying
+  ---
+  duration_ms: 5.127912
+  type: 'test'
+  ...
+# Subtest: G12.1B rejects local edits, missing baseline, conflicting added file
+ok 5 - G12.1B rejects local edits, missing baseline, conflicting added file
+  ---
+  duration_ms: 13.8963
+  type: 'test'
+  ...
+# Subtest: G12.1B rejects unexpected paths, invalid manifest and no changes to original on error
+ok 6 - G12.1B rejects unexpected paths, invalid manifest and no changes to original on error
+  ---
+  duration_ms: 5.328785
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132.805368
+Preview only:
+apps/api/prisma/migrations/20261210120000_intermediary_worker_data/migration.sql
+apps/api/prisma/schema.prisma
+apps/api/src/database/prisma.service.ts
+apps/api/src/intermediary/intermediary.controller.ts
+apps/api/src/intermediary/intermediary.service.ts
+apps/api/src/intermediary/worker-rules.ts
+apps/api/src/intermediary-worker-main.ts
+apps/api/test/intermediary.test.cjs
+apps/mobile/lib/ui/organization_hub.dart
+apps/mobile/test/g121b_org_test.dart
+scripts/test-g121-upgrade.ps1
+tests/fixtures/g121b-legacy-profile.sql
+tests/fixtures/g121b-upgrade-assert.sql
+tests/g121b-worker.test.mjs
+tests/g2-foundation.test.mjs
+G12.1B applied. Backup: /mnt/data/G121B-backups/g121b-J11TQj
+G12.1B already installed.

@@ -1,0 +1,43 @@
+BEGIN;
+CREATE TABLE recruitments (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+ code text NOT NULL CHECK(code ~ '^[A-Z0-9_-]{1,64}$'), title text NOT NULL CHECK(length(title) BETWEEN 1 AND 120), terms jsonb NOT NULL CHECK(jsonb_typeof(terms)='object'),
+ status text NOT NULL DEFAULT 'DRAFT' CHECK(status IN ('DRAFT','OPEN','REVIEWING','OFFERED','FILLED','CANCELLED')), version int NOT NULL DEFAULT 1 CHECK(version>0), created_at timestamptz(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(workspace_id,id), UNIQUE(workspace_id,code)
+);
+CREATE TABLE recruitment_applicants (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid NOT NULL, recruitment_id uuid NOT NULL, source_ref text NOT NULL CHECK(source_ref ~ '^[A-Z0-9_-]{1,64}$'), alias text NOT NULL CHECK(length(alias) BETWEEN 1 AND 80),
+ details jsonb NOT NULL CHECK(jsonb_typeof(details)='object'), status text NOT NULL DEFAULT 'APPLIED' CHECK(status IN ('APPLIED','SHORTLISTED','REJECTED','WITHDRAWN','OFFERED','DECLINED','ASSIGNED')), version int NOT NULL DEFAULT 1 CHECK(version>0), consent_at timestamptz(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(workspace_id,recruitment_id,id), UNIQUE(workspace_id,recruitment_id,source_ref), FOREIGN KEY(workspace_id,recruitment_id) REFERENCES recruitments(workspace_id,id) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+CREATE UNIQUE INDEX recruitment_one_offer ON recruitment_applicants(workspace_id,recruitment_id) WHERE status='OFFERED';
+CREATE TABLE recruitment_assignments (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(), workspace_id uuid NOT NULL, recruitment_id uuid NOT NULL, applicant_id uuid NOT NULL, fee_vnd int NOT NULL CHECK(fee_vnd BETWEEN 0 AND 100000000), assigned_at timestamptz(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, revoked_at timestamptz(3), fee_received_at timestamptz(3),
+ CHECK(revoked_at IS NULL OR revoked_at>=assigned_at), CHECK(fee_received_at IS NULL OR (fee_vnd>0 AND fee_received_at>=assigned_at)),
+ FOREIGN KEY(workspace_id,recruitment_id) REFERENCES recruitments(workspace_id,id) ON DELETE RESTRICT ON UPDATE CASCADE,
+ FOREIGN KEY(workspace_id,recruitment_id,applicant_id) REFERENCES recruitment_applicants(workspace_id,recruitment_id,id) ON DELETE RESTRICT ON UPDATE CASCADE
+);
+CREATE INDEX recruitment_assignments_workspace_id_recruitment_id_idx ON recruitment_assignments(workspace_id,recruitment_id);
+CREATE UNIQUE INDEX recruitment_one_active_assignment ON recruitment_assignments(workspace_id,recruitment_id) WHERE revoked_at IS NULL;
+ALTER TABLE recruitments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE recruitments FORCE ROW LEVEL SECURITY;
+CREATE POLICY recruitments_read ON recruitments FOR SELECT USING (recruitments.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitments.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE'));
+CREATE POLICY recruitments_insert ON recruitments FOR INSERT WITH CHECK (recruitments.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitments.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE' AND m.role IN ('OWNER','MANAGER','RECRUITER')));
+CREATE POLICY recruitments_update ON recruitments FOR UPDATE USING (recruitments.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitments.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE' AND m.role IN ('OWNER','MANAGER','RECRUITER'))) WITH CHECK (recruitments.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitments.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE' AND m.role IN ('OWNER','MANAGER','RECRUITER')));
+GRANT SELECT,INSERT ON recruitments TO tutor_app;
+GRANT UPDATE(status,version) ON recruitments TO tutor_app;
+ALTER TABLE recruitment_applicants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE recruitment_applicants FORCE ROW LEVEL SECURITY;
+CREATE POLICY recruitment_applicants_read ON recruitment_applicants FOR SELECT USING (recruitment_applicants.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitment_applicants.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE'));
+CREATE POLICY recruitment_applicants_insert ON recruitment_applicants FOR INSERT WITH CHECK (recruitment_applicants.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitment_applicants.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE' AND m.role IN ('OWNER','MANAGER','RECRUITER')));
+CREATE POLICY recruitment_applicants_update ON recruitment_applicants FOR UPDATE USING (recruitment_applicants.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitment_applicants.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE' AND m.role IN ('OWNER','MANAGER','RECRUITER'))) WITH CHECK (recruitment_applicants.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitment_applicants.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE' AND m.role IN ('OWNER','MANAGER','RECRUITER')));
+GRANT SELECT,INSERT ON recruitment_applicants TO tutor_app;
+GRANT UPDATE(status,version) ON recruitment_applicants TO tutor_app;
+ALTER TABLE recruitment_assignments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE recruitment_assignments FORCE ROW LEVEL SECURITY;
+CREATE POLICY recruitment_assignments_read ON recruitment_assignments FOR SELECT USING (recruitment_assignments.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitment_assignments.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE'));
+CREATE POLICY recruitment_assignments_insert ON recruitment_assignments FOR INSERT WITH CHECK (recruitment_assignments.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitment_assignments.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE' AND m.role IN ('OWNER','MANAGER')));
+CREATE POLICY recruitment_assignments_update ON recruitment_assignments FOR UPDATE USING (recruitment_assignments.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitment_assignments.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE' AND m.role IN ('OWNER','MANAGER'))) WITH CHECK (recruitment_assignments.workspace_id=nullif(current_setting('app.workspace_id',true),'')::uuid AND EXISTS(SELECT 1 FROM workspaces w JOIN memberships m ON m.workspace_id=w.id WHERE w.id=recruitment_assignments.workspace_id AND w.kind='ORG' AND w.status='ACTIVE' AND m.user_id=nullif(current_setting('app.user_id',true),'')::uuid AND m.status='ACTIVE' AND m.role IN ('OWNER','MANAGER')));
+GRANT SELECT,INSERT ON recruitment_assignments TO tutor_app;
+GRANT UPDATE(revoked_at,fee_received_at) ON recruitment_assignments TO tutor_app;
+COMMIT;

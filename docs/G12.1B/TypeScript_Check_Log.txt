@@ -1,0 +1,6 @@
+Syntax PASS apps/api/src/intermediary/worker-rules.ts
+Syntax PASS apps/api/src/intermediary/intermediary.controller.ts
+Syntax PASS apps/api/src/intermediary/intermediary.service.ts
+Syntax PASS apps/api/src/database/prisma.service.ts
+Syntax PASS apps/api/src/intermediary-worker-main.ts
+Strict rules check PASS

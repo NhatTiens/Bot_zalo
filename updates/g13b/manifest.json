@@ -1,0 +1,42 @@
+{
+  "apps/admin-control/server.mjs": {
+    "base": null,
+    "sha256": "8951003724340c45533c448c28f1d76eabece12b7c4091b299ccfec92c45accc"
+  },
+  "apps/admin-control/public/index.html": {
+    "base": null,
+    "sha256": "f10d8254b611e083f02dd3536f1b9f7e4c857bc4b04d0b4311d4768287292e31"
+  },
+  "apps/admin-control/public/style.css": {
+    "base": null,
+    "sha256": "b705c8611384c20cd8c1a6dc704df38006d4fc2448dee2f867590f2b82871021"
+  },
+  "apps/admin-control/public/app.js": {
+    "base": null,
+    "sha256": "a2c648295f659239eb17e0e68c59fa97020ed28bb8a737760dd177ea1b160729"
+  },
+  "infrastructure/admin-g13b/provision.sql": {
+    "base": null,
+    "sha256": "0298be23f67a786bc9d108d0dc6162b0f1592c0a05efbeba71b2462487c9a2b4"
+  },
+  "tests/fixtures/g13b-control.sql": {
+    "base": null,
+    "sha256": "6f8a7cb3aee120f4c2a2e207005d0e57035c13f7793780ade03d400b0486ec71"
+  },
+  "tests/g13b-control.test.mjs": {
+    "base": null,
+    "sha256": "29bb71e61fa18044f2711930e33ff3c9989baae498f2cdec51e8c1a5f6403eb2"
+  },
+  "tests/g13b-db.test.mjs": {
+    "base": null,
+    "sha256": "529369ef01cd06cc79bc8a64ec7667e93479329f59d0568bddc7717db4427cca"
+  },
+  "scripts/test-g13b.ps1": {
+    "base": null,
+    "sha256": "c0782e401dc9f3587827f6de27bf7e60422973d7ff85bc0823ac3aa1a4e46e6b"
+  },
+  "docs/G13B/README.md": {
+    "base": null,
+    "sha256": "0dae4426c4d0245ca88fe834b4210a5604490786a1ff553bc64e1fe1a16da5c3"
+  }
+}

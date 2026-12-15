@@ -1,0 +1,94 @@
+{
+  "apps/api/prisma/migrations/20261210130000_global_worker_gate/migration.sql": {
+    "base": null,
+    "sha256": "4229400f1ae805d1c0746a94652d49eeb52949a0331066c4383d90f13958a9bd"
+  },
+  "apps/api/src/database/worker-gate.ts": {
+    "base": null,
+    "sha256": "d8977ee20435cb1b9ac776c6eaf22012fd09aebdb0f9e4f009d952c7a327e0f2"
+  },
+  "apps/api/src/database/prisma.service.ts": {
+    "base": "6d6bae90ee70567913a25e3a947de92a7e29cd5652d98caa0f9f2543396573a0",
+    "sha256": "a2d5429ff4442eb7e5937fc450fe0766c9aab13b6bf8b45d2f637ac4851e684d"
+  },
+  "apps/api/src/worker/worker.service.ts": {
+    "base": "407fbca2be8ad2a2fdf5d7112475fd508403549ae17d93a5c68e0cf5a961039a",
+    "sha256": "9083d242bc0fddc2155c2c9379c4401b7bad5258e1ced402974836797d4481ac"
+  },
+  "apps/api/src/worker-main.ts": {
+    "base": "2273be94d169efa12a69c9faf1e56c4decfe7e117c083ad9d0b283f37c6d59a2",
+    "sha256": "e7099020aeea7068ed05535ae70fd1324776bebf01f0c9218945a69bef8ce0ea"
+  },
+  "apps/api/src/bot/bot.service.ts": {
+    "base": "7840ddadccdf54c8651c724a37d02e45c0858dcff49cc49064b58010d4a5984d",
+    "sha256": "7313f634f4f6c6b3c2f5e009e3111f0cecd2fca44b67c1e4969eda59c5ded7b9"
+  },
+  "apps/api/src/intermediary/intermediary.service.ts": {
+    "base": "0ed1b6f6fd11159aa9e32628f6f964318703044d3424bf0fde42454aff0748e9",
+    "sha256": "1134a5e989fdb838d38634b0489858945d966f989ccbe8a5ec7dbd77ef55f653"
+  },
+  "apps/api/test/worker.test.cjs": {
+    "base": "db48629e46302b61b2cefb8dbd2eb66a9569cbbfb82e73d843332e747e804806",
+    "sha256": "25f5e421a8cb019173325f1bb4e036ed7f4f59d7b357c0acad608847df87ece9"
+  },
+  "apps/api/test/intermediary.test.cjs": {
+    "base": "1d16b902ac3c51ea551b40bdf5e52a0055c4c7f5d5ae87308a0a537396cf24ea",
+    "sha256": "e13b1b45208d9085276c2d263561397e2bfa0ed6d4514873b0856a60e81feac6"
+  },
+  "apps/api/test/integration-g103.test.cjs": {
+    "base": "ff32604d39e0c8ee9e618386f569c9e595eef83810f5640e6d5dbf5304145082",
+    "sha256": "f7c000d6dcb2ef305429c2386eb411a4664714078b4f2bc7e0021a011108b9f5"
+  },
+  "infrastructure/admin-g13b2/provision.sql": {
+    "base": null,
+    "sha256": "7a8981ae67dae215f27fb5c6bf8afe3ad0515407a8ea6662cf41bc28f644cc85"
+  },
+  "apps/admin-control/server.mjs": {
+    "base": "8951003724340c45533c448c28f1d76eabece12b7c4091b299ccfec92c45accc",
+    "sha256": "f8ecee11907646d33682c6d89031146f4b71bf257d30f12ec089e46ab0e6e748"
+  },
+  "apps/admin-control/alerts.mjs": {
+    "base": null,
+    "sha256": "ccae53d3ef5e6cfdeaf558fd5e77e03317a881c6075d5f6d105a32c4e54ed292"
+  },
+  "apps/admin-control/public/index.html": {
+    "base": "f10d8254b611e083f02dd3536f1b9f7e4c857bc4b04d0b4311d4768287292e31",
+    "sha256": "771f0eb3d65e00afcfd783f436c7be3f45a789ef6a2a53eeec1a2b952f8056b3"
+  },
+  "apps/admin-control/public/app.js": {
+    "base": "a2c648295f659239eb17e0e68c59fa97020ed28bb8a737760dd177ea1b160729",
+    "sha256": "41d6940c4cd8c91d44f5c8862b4a0e185dada5652c118bdc83daad8603cab217"
+  },
+  "tests/g13b2-gate.test.mjs": {
+    "base": null,
+    "sha256": "1fcf1b800e9fb15dac633f7cd1c5dda667e7b6311140a76f6c53368b149234a8"
+  },
+  "tests/g13b2-db.test.mjs": {
+    "base": null,
+    "sha256": "93aaa0a1eb76b11eb310570fd31663d10b482c64ac6c4c63d8e22de4dbcdc4ac"
+  },
+  "scripts/test-g13b.ps1": {
+    "base": "c0782e401dc9f3587827f6de27bf7e60422973d7ff85bc0823ac3aa1a4e46e6b",
+    "sha256": "ca58e77f0a9c39ef7d5e861a5db30eefc155137f0c8ca2142646dd7027fe2f82"
+  },
+  "scripts/test-g13.ps1": {
+    "base": "5e814ed8e3c207055e596e8aacfc5b605856635e7386057d8a22b1b1b059653d",
+    "sha256": "5894b2a6f1e67ff7534c963afc9195a506adcc791ece8bfddee981d9ca46a741"
+  },
+  "scripts/test-g121-upgrade.ps1": {
+    "base": "3f1ec909bda435601456516bc6f8a845059626e84dd837a55778183842c6cfcc",
+    "sha256": "9af2fef1cd4c54ef5e27382ecfa137881e1ac9b4501a1a2a403221f484246e74"
+  },
+  "scripts/test-g13b2.ps1": {
+    "base": null,
+    "sha256": "b92bcdbca769603067e4c73d7324dc920d4d099ef5df3e1752f488a20fb2f54a"
+  },
+  "scripts/ops-backup-inventory.mjs": {
+    "base": null,
+    "sha256": "ca7a9b8aaf3be3a555700156e0334cfafdea7a3220eb4ee0bef334fb89652da6"
+  },
+  "docs/G13B2/README.md": {
+    "base": null,
+    "sha256": "87c339c2178d406e9a00751be991e9b98a3a7080cd1490b055c2cf32992b261a"
+  }
+}

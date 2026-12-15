@@ -1,0 +1,2 @@
+# G10 Tutor Worker
+Dedicated process is implemented in `apps/api/src/worker-main.ts`, sharing Nest providers and PostgreSQL transactions rather than duplicating the domain engine. Run `npm run worker:start` from the root after backend build/migration and setting the two operator-approved IDs. One explicitly selected personal workspace per process. No user login tokens or Zalo credentials. Worker owner opt-in and G9 bot config must both be enabled. See `docs/G10/RUNBOOK.md`.

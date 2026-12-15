@@ -1,0 +1,25 @@
+# Development/staging-only example. Use a separate non-root account and a local test/dev database.
+# Copy to /etc/systemd/system/tutor-worker.service only after reviewing paths and environment.
+[Unit]
+Description=Zalo Auto Tutor G10 local import worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tutorapp
+Group=tutorapp
+WorkingDirectory=/opt/zalo-auto-tutor-platform/apps/api
+EnvironmentFile=/etc/zalo-auto-tutor/worker.env
+ExecStart=/usr/bin/node dist/worker-main.js
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=20s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,62 @@
+{
+  "apps/api/prisma/migrations/20261210120000_intermediary_worker_data/migration.sql": {
+    "sha256": "bcbcb49efb963506df3a826d788fe5674135ed2aa82d76a8875033fdf2818970",
+    "base": null
+  },
+  "apps/api/prisma/schema.prisma": {
+    "sha256": "9838aa9605dd8c5aa86ed2e4980b08adeb8b0494f7da3728b4244bf7ae110fb7",
+    "base": "7d8f2c5adf94f02f7a93f9f5ced65bbee082176cf4862208d99801ba08421e64"
+  },
+  "apps/api/src/database/prisma.service.ts": {
+    "sha256": "6d6bae90ee70567913a25e3a947de92a7e29cd5652d98caa0f9f2543396573a0",
+    "base": "d7e8de3b04e0c970c9795956b50cfbc8e2bd7971d7a6e3fd07634aa4778b7299"
+  },
+  "apps/api/src/intermediary/intermediary.controller.ts": {
+    "sha256": "005ebdf6d517947e3bc84f5c91bf1bd1bd395ad6b1b50f1c63fe5d5ce2bd12d4",
+    "base": "641cde9cf7362d19813e8a0238a4ec6997237c18a7a1d857810f6de0490df2d1"
+  },
+  "apps/api/src/intermediary/intermediary.service.ts": {
+    "sha256": "0ed1b6f6fd11159aa9e32628f6f964318703044d3424bf0fde42454aff0748e9",
+    "base": "754b18ac000442133b3727a344d7867bd3419392baefc7db823e435652092881"
+  },
+  "apps/api/src/intermediary/worker-rules.ts": {
+    "sha256": "9c520aeb00de50ecd997e6c954d7c650c8aa5e3b28fbafd47e43b32297d0f1d9",
+    "base": null
+  },
+  "apps/api/src/intermediary-worker-main.ts": {
+    "sha256": "191341256c5b9d5e110f57a2bc1baf3355361f669c1c52320084613bddd9574b",
+    "base": null
+  },
+  "apps/api/test/intermediary.test.cjs": {
+    "sha256": "1d16b902ac3c51ea551b40bdf5e52a0055c4c7f5d5ae87308a0a537396cf24ea",
+    "base": "9ebc0f6d4f58739126bfb800e9c685fc6d9c2fa7f21628e2689f52717de8b268"
+  },
+  "apps/mobile/lib/ui/organization_hub.dart": {
+    "sha256": "3c0a383b14951456edd26dbe62cea833de5382314608a099acad64c586793181",
+    "base": "89b9018deed3916513074ed68d09450e8592b23027567d6f146efb3ce6cb7454"
+  },
+  "apps/mobile/test/g121b_org_test.dart": {
+    "sha256": "78fc14a40735e66fd3d43e7296198d4feeca4b95bbfa48f2b91673ba2725be2c",
+    "base": null
+  },
+  "scripts/test-g121-upgrade.ps1": {
+    "sha256": "3f1ec909bda435601456516bc6f8a845059626e84dd837a55778183842c6cfcc",
+    "base": "46b44db64b8cb55a614ca97d3c9a500458be11b0eeede1035c230881337e84dc"
+  },
+  "tests/fixtures/g121b-legacy-profile.sql": {
+    "sha256": "bbb479ba74807a0deb868a5db4d6306ad53fc525313c33c094b689bdc792f363",
+    "base": null
+  },
+  "tests/fixtures/g121b-upgrade-assert.sql": {
+    "sha256": "1505524214f6ed6465772f6d979de9f89d7850888682a0a2303eff20d8d6c1be",
+    "base": null
+  },
+  "tests/g121b-worker.test.mjs": {
+    "sha256": "2e6d03acd495658191a40dc025ba16a99a3328080b7889ad550b7603cf29552a",
+    "base": null
+  },
+  "tests/g2-foundation.test.mjs": {
+    "sha256": "8fa14af25820cf12087bef46294e02cb06a13bf43149186eb5e24cbec7cde2b6",
+    "base": "9d38b3fd6e6f674b4d5bfbbf682df2d61160992e1360e7ce8b18dc31615344ff"
+  }
+}

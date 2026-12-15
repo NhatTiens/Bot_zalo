@@ -1,0 +1,2 @@
+# Zalo Auto Tutor — Flutter G8
+Source project for Android/iOS. Native folders intentionally generated using local Flutter SDK (`npm run mobile:init` at root) rather than including untested machine-specific boilerplate. See [G8 Runbook](../../docs/G8/RUNBOOK.md). Flutter app is development-only, no production credentials. Local Flutter tests, native builds and real Android smoke required before acceptance.

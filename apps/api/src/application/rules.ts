@@ -1,0 +1,17 @@
+import {fields,invalid,text,uuid} from '../auth/security.ts';
+import {integer,dateOnly,todayVN} from '../tutor/rules.ts';
+import {weekly,addDays,weekday,type Slot} from '../calendar/rules.ts';
+import {hourly,money} from '../finance/rules.ts';
+import {ContractError} from '../foundation/contracts.ts';
+import {simulationInput} from '../bot/rules.ts';
+export const conflict=(message:string)=>new ContractError(409,'APPLICATION_CONFLICT',message);
+export function submissionInput(raw:unknown){const b=fields(raw,['message','group','sender','code','subject','submittedManually','confirmTerms','ttlMinutes']);if(b.submittedManually!==true||b.confirmTerms!==true)throw invalid();return {...simulationInput({message:b.message,group:b.group,sender:b.sender}),code:text(b.code,1,40),subject:text(b.subject,1,80),ttlMinutes:integer(b.ttlMinutes,1,120)};}
+export function assignmentInput(raw:unknown){const b=fields(raw,['studentId','name','startDate','confirmAssigned','feeBasisVnd']);if(b.confirmAssigned!==true)throw invalid();const name=text(b.name,1,120).trim();if(!name||/[\x00-\x1f]/.test(name))throw invalid();return {studentId:uuid(b.studentId),name,startDate:dateOnly(b.startDate),feeBasisVnd:integer(b.feeBasisVnd,0,9000000000000000)};}
+export function paidInput(raw:unknown){const b=fields(raw,['occurredOn','confirmPaid']);if(b.confirmPaid!==true)throw invalid();return {occurredOn:dateOnly(b.occurredOn)};}
+export function termsInput(raw:unknown){const b=fields(raw,['schedule','unit','priceVnd','feePercent']);if(b.unit!=='SESSION'&&b.unit!=='HOUR')throw conflict('Only confirmed per-session or hourly terms supported');const slots=weekly(b.schedule);if(slots.length>7||new Set(slots.map(x=>x.weekday)).size!==slots.length)throw invalid();return {schedule:slots,unit:b.unit,priceVnd:integer(b.priceVnd,1,9000000000000000),feePercent:integer(b.feePercent,0,100)};}
+export type Terms=ReturnType<typeof termsInput>;
+export function datedSchedule(slots:Slot[],from:string,until:string){dateOnly(from);dateOnly(until);if(until<=from||until>addDays(from,90))throw invalid();const out=[];for(let d=from;d<until;d=addDays(d,1))for(const s of slots)if(s.weekday===weekday(d))out.push({date:d,start:s.start,end:s.end});return out;}
+export function effectiveStatus(status:string,hold:{status:string;expiresAt:Date},now:Date){return status==='WAITING'&&(hold.status!=='ACTIVE'||hold.expiresAt<=now)?'EXPIRED':status;}
+export function requireWaiting(status:string,hold:{status:string;expiresAt:Date},now:Date){if(effectiveStatus(status,hold,now)!=='WAITING')throw conflict('Application is not waiting with active hold');}
+export function firstMonth(terms:Terms,start:string,feeBasisVnd:number){dateOnly(start);integer(feeBasisVnd,0,9000000000000000);if(terms.feePercent>0&&feeBasisVnd===0||terms.feePercent===0&&feeBasisVnd!==0)throw invalid();const [y,m]=start.split('-').map(Number);const until=new Date(Date.UTC(y!,m!,1)).toISOString().slice(0,10);const slots=datedSchedule(terms.schedule,start,until);const gross=slots.reduce((a,s)=>a+(terms.unit==='HOUR'?hourly(BigInt(terms.priceVnd),s.end-s.start):BigInt(terms.priceVnd)),0n);const fee=(BigInt(feeBasisVnd)*BigInt(terms.feePercent)+50n)/100n;return {period:start.slice(0,7),scheduledSessions:slots.length,grossVnd:money(gross),feeVnd:money(fee),netVnd:money(gross-fee),feeBasisVnd,estimateOnly:true};}
+export function validateStart(start:string,now:Date){const from=addDays(todayVN(now),1);if(start<from||start>=addDays(from,28))throw conflict('Start must be in next 28 days');}

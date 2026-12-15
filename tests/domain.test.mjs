@@ -1,0 +1,18 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {conflicts} from '../packages/domain/calendar.ts';
+import {netCash} from '../packages/domain/finance.ts';
+import {transition} from '../packages/domain/application.ts';
+import {previewDraft,integrationStatus} from '../packages/integration/mock.ts';
+const a={day:1,start:600,end:690};
+test('calendar rejects overlap',()=>assert.equal(conflicts(a,{day:1,start:660,end:720}),true));
+test('calendar accepts exact gap',()=>assert.equal(conflicts(a,{day:1,start:720,end:780},30),false));
+test('calendar detects one minute gap violation',()=>assert.equal(conflicts(a,{day:1,start:719,end:780},30),true));
+test('calendar handles Sunday to Monday',()=>assert.equal(conflicts({day:7,start:1380,end:1440},{day:1,start:10,end:60},30),true));
+test('calendar rejects invalid slots',()=>assert.throws(()=>conflicts({...a,day:8},a),/INVALID_SLOT/));
+test('finance separates receipts and refunds',()=>assert.equal(netCash([{id:'a',kind:'receipt',amountVnd:1000000},{id:'b',kind:'refund',amountVnd:100000}]),900000));
+test('finance rejects duplicate entries',()=>assert.throws(()=>netCash(Array(2).fill({id:'a',kind:'receipt',amountVnd:1})),/DUPLICATE/));
+test('finance rejects fractional VND',()=>assert.throws(()=>netCash([{id:'a',kind:'receipt',amountVnd:0.5}]),/INVALID_ENTRY/));
+test('application cannot skip review',()=>assert.throws(()=>transition('DISCOVERED','CONFIRMED',true),/INVALID_TRANSITION/));
+test('application requires explicit confirmation',()=>assert.throws(()=>transition('DRAFT_READY','CONFIRMED'),/CONFIRMATION_REQUIRED/));
+test('application local confirmation',()=>assert.equal(transition('DRAFT_READY','CONFIRMED',true),'CONFIRMED'));
+test('mock never delivers messages',()=>{assert.equal(previewDraft('Synthetic draft').delivered,false);assert.equal(integrationStatus.externalActions,false);});

@@ -1,0 +1,3 @@
+import {readFileSync,writeFileSync,statSync} from 'node:fs';
+import {analyzeV6} from './legacy-v6.mjs';
+const [input,cutover,output]=process.argv.slice(2);try{if(!input||!cutover||!output||input===output||statSync(input).size>8*1024*1024)throw Error('Usage: node migration-tools/analyze-v6.mjs input.json YYYY-MM-DD report.json (new path)');const report=analyzeV6(JSON.parse(readFileSync(input,'utf8')),cutover);writeFileSync(output,JSON.stringify(report,null,2)+'\n',{flag:'wx',mode:0o600});console.log('Local analysis saved; no import performed. Review omitted data and candidate. Contains private data; do not commit.');}catch(e){console.error(e instanceof Error?e.message:'Legacy analysis failed');process.exitCode=1;}

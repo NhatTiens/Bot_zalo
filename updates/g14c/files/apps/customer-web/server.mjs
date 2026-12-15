@@ -1,0 +1,45 @@
+import http from 'node:http';
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+const uuid='[0-9a-fA-F-]{36}';
+const routes={GET:[/^(users\/me|workspaces|classes|students|calendar\/(events|busy)|finance\/(dashboard|invoices)|tutor-bot\/(config|history)|tutor-worker\/(control|inbox|jobs)|tutor-applications|intermediary\/(dashboard|recruitments)|subscription\/(personal|organization)|billing\/(personal|organization))$/,new RegExp(`^intermediary/recruitments/${uuid}(/applicants)?$`),new RegExp(`^workspaces/${uuid}/members$`)],POST:[/^(auth\/(login|refresh|logout)|workspaces|students|classes|calendar\/busy|tutor-bot\/(simulate|stop)|billing\/(personal|organization)\/orders)$/],PUT:[/^(tutor-worker\/control|tutor-bot\/config)$/,new RegExp(`^students/${uuid}$`)]};
+const assets={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript; charset=utf-8'],'/style.css':['style.css','text/css; charset=utf-8'],'/manifest.webmanifest':['manifest.webmanifest','application/manifest+json'],'/icon-192.png':['icon-192.png','image/png'],'/icon-512.png':['icon-512.png','image/png']};
+const staticFiles=Object.fromEntries(Object.entries(assets).map(([url,[file,type]])=>[url,[readFileSync(new URL('./public/'+file,import.meta.url)),type]]));
+const MAX=64*1024, RESPONSE_MAX=8*1024*1024;
+export function allowed(method,path){return !!routes[method]?.some(r=>r.test(path));}
+function port(n){if(!/^\d{1,5}$/.test(String(n))||Number(n)<1||Number(n)>65535)throw Error('Invalid port');return Number(n);}
+function error(res,status){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify({code:'WEB_'+status}));}
+export function createWeb({apiPort=3000}={}){
+ apiPort=port(apiPort);
+ const server=http.createServer(async(req,res)=>{
+  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  const origin=`http://127.0.0.1:${server.address()?.port}`;
+  if(req.headers.host!==origin.slice(7)||req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&req.headers.origin!==origin))return error(res,403);
+  if(!req.url?.startsWith('/')||req.url.startsWith('//')||req.url.length>2048)return error(res,400);
+  const rawPath=req.url.split('?')[0];
+  if(req.method==='GET'&&Object.hasOwn(staticFiles,rawPath)){const [bytes,type]=staticFiles[rawPath];res.writeHead(200,{'Content-Type':type});return res.end(bytes);}
+  if(!rawPath.startsWith('/api/v1/')||!allowed(req.method,rawPath.slice(8)))return error(res,404);
+  const method=req.method;
+  if(method!=='GET'&&(req.headers.origin!==origin||req.headers['content-type']?.split(';')[0]!=='application/json'))return error(res,403);
+  const headers={Accept:'application/json'};
+  for(const k of ['authorization','x-workspace-id','if-match','idempotency-key']){const v=req.headers[k];if(v!==undefined){if(typeof v!=='string'||v.length>256)return error(res,400);headers[k]=v;}}
+  try{
+   let body;
+   if(method!=='GET'){
+    if(Number(req.headers['content-length']??0)>MAX){req.resume();return error(res,413);}
+    const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>MAX){error(res,413);return;}chunks.push(chunk);}body=Buffer.concat(chunks);headers['Content-Type']='application/json';
+    try{const j=JSON.parse(body);if(!j||Array.isArray(j)||typeof j!=='object')return error(res,400);}catch{return error(res,400);}
+   }
+   const upstream=await fetch(`http://127.0.0.1:${apiPort}${req.url}`,{method,headers,body,redirect:'manual',signal:AbortSignal.timeout(15000)});
+   if(upstream.status<200||upstream.status>=300){await upstream.body?.cancel();return error(res,upstream.status>=300&&upstream.status<400?502:upstream.status);}
+   if(!upstream.headers.get('content-type')?.startsWith('application/json')){await upstream.body?.cancel();return error(res,502);}
+   const chunks=[];let size=0;for await(const chunk of upstream.body){size+=chunk.length;if(size>RESPONSE_MAX)return error(res,502);chunks.push(chunk);}const bytes=Buffer.concat(chunks);try{JSON.parse(bytes);}catch{return error(res,502);}
+   res.writeHead(upstream.status,{'Content-Type':'application/json; charset=utf-8'});res.end(bytes);
+  }catch{if(!res.headersSent)error(res,503);else res.end();}
+ });server.requestTimeout=20000;server.headersTimeout=10000;server.maxHeadersCount=40;return server;
+}
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ const webPort=port(process.env.G14C_WEB_PORT??3083),apiPort=port(process.env.G14C_API_PORT??3000);if(webPort===apiPort)throw Error('Distinct ports required');
+ createWeb({apiPort}).listen(webPort,'127.0.0.1',()=>console.log(`G14C local customer web: http://127.0.0.1:${webPort}`));
+}

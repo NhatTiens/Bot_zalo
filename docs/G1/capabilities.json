@@ -1,0 +1,68 @@
+[
+  {
+    "id": "local_manual_input",
+    "decision": "GO_LOCAL",
+    "liveEnabled": false,
+    "reason": "Chỉ nội dung người dùng có quyền cung cấp; lọc dữ liệu cá nhân"
+  },
+  {
+    "id": "local_draft_copy",
+    "decision": "GO_LOCAL",
+    "liveEnabled": false,
+    "reason": "Người dùng chủ động gửi bên Zalo; không đọc clipboard nền"
+  },
+  {
+    "id": "mock_worker",
+    "decision": "GO_LOCAL",
+    "liveEnabled": false,
+    "reason": "Dữ liệu giả, delivered=false"
+  },
+  {
+    "id": "oa_gmf_receive",
+    "decision": "CONDITIONAL",
+    "liveEnabled": false,
+    "reason": "OA và nhóm do OA quản lý; cần đúng scope, consent, webhook proof"
+  },
+  {
+    "id": "oa_reply",
+    "decision": "CONDITIONAL",
+    "liveEnabled": false,
+    "reason": "Đúng OA, tương tác/loại tin và hạn mức; cần app approval"
+  },
+  {
+    "id": "personal_group_read",
+    "decision": "NO_GO_LIVE",
+    "liveEnabled": false,
+    "reason": "Không có bằng chứng API chính thức cho nhóm cá nhân bên thứ ba"
+  },
+  {
+    "id": "personal_dm_auto",
+    "decision": "NO_GO_LIVE",
+    "liveEnabled": false,
+    "reason": "Chưa xác minh quyền tự động nhắn riêng từ tài khoản cá nhân"
+  },
+  {
+    "id": "personal_reaction",
+    "decision": "NO_GO_LIVE",
+    "liveEnabled": false,
+    "reason": "Chưa xác minh quyền tự động thả tim"
+  },
+  {
+    "id": "personal_attachment",
+    "decision": "NO_GO_LIVE",
+    "liveEnabled": false,
+    "reason": "Chưa xác minh quyền gửi CV/tệp tự động"
+  },
+  {
+    "id": "personal_session_import",
+    "decision": "NO_GO_LIVE",
+    "liveEnabled": false,
+    "reason": "Không nhập cookie/session cũ"
+  },
+  {
+    "id": "oa_attachment",
+    "decision": "CONDITIONAL",
+    "liveEnabled": false,
+    "reason": "Cần kiểm tra loại tệp, permission và consent theo endpoint"
+  }
+]

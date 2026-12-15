@@ -1,0 +1,62 @@
+name: G10 verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  local-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci_migrator_only
+      TUTOR_APP_PASSWORD: ci_app_only
+      DB_NAME: tutor_test
+      DATABASE_URL: postgresql://tutor_app:ci_app_only@127.0.0.1:55432/tutor_test?schema=public&connection_limit=5&pool_timeout=2&connect_timeout=2
+      MIGRATION_DATABASE_URL: postgresql://tutor_migrator:ci_migrator_only@127.0.0.1:55432/tutor_test
+      APP_ENV: test
+      EXTERNAL_ACTIONS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve initial lock or install locked dependencies
+        working-directory: apps/api
+        run: |
+          if test -f package-lock.json; then npm ci; else npm install; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-lockfile
+          path: apps/api/package-lock.json
+      - run: npm --prefix apps/api run generate
+      - run: npm --prefix apps/api run schema:validate
+      - run: npm --prefix apps/api run typecheck
+      - run: npm --prefix apps/api run build
+      - run: docker compose up -d --wait db
+      - run: npm --prefix apps/api run migrate
+      - run: npm --prefix apps/api run migrate
+      - run: npm --prefix apps/api test
+      - run: bash infrastructure/test-db-outage.sh
+      - run: npm --prefix apps/api run openapi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-openapi
+          path: apps/api/openapi.generated.json
+      - name: Audit dependencies (high or critical blocks)
+        run: npm --prefix apps/api audit --audit-level=high
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Test container build
+        run: docker compose --profile backend build
+      - name: Cleanup CI test database
+        if: always()
+        run: docker compose down -v

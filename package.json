@@ -1,0 +1,20 @@
+{
+  "name": "zalo-auto-tutor-platform",
+  "version": "0.11.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "npm --prefix apps/api start",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/api.test.mjs tests/domain.test.mjs tests/reference.test.mjs tests/g1-contract.test.mjs tests/g2-foundation.test.mjs tests/g3-identity.test.mjs tests/g4-tutor.test.mjs tests/g5-calendar.test.mjs tests/g6-finance.test.mjs tests/g61-finance.test.mjs tests/g7-data.test.mjs tests/g8-mobile.test.mjs tests/g9-bot.test.mjs tests/g91-application.test.mjs tests/g10-worker.test.mjs",
+    "check": "npm test",
+    "start:legacy": "node --experimental-strip-types apps/api/dev-server.mjs",
+    "backend:install": "npm --prefix apps/api install",
+    "backend:build": "npm --prefix apps/api run build",
+    "backend:test": "npm --prefix apps/api test",
+    "mobile:init": "node scripts/init-mobile.mjs",
+    "worker:start": "npm --prefix apps/api run worker:start"
+  }
+}

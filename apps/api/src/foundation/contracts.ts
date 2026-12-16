@@ -1,6 +1,6 @@
 import {createHash, randomUUID} from 'node:crypto';
 export const integration = Object.freeze({provider:'mock',mode:'offline',externalActions:false});
-export const metadata = Object.freeze({version:'0.11.0',phase:'G10',productionReady:false,integration});
+export const metadata = Object.freeze({version:'0.15.0-rc.1',phase:'G15',productionReady:false,integration});
 export class ContractError extends Error {
   readonly status: number; readonly code: string;
   constructor(status:number, code:string, message:string) {super(message);this.status=status;this.code=code;}

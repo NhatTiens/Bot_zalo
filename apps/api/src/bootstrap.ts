@@ -6,10 +6,10 @@ import express,{Request,Response,NextFunction} from 'express';
 import helmet from 'helmet';
 import {AppModule} from './app.module';
 import {SafeErrorFilter} from './http/error.filter';
-import {errorBody,requestId} from './foundation/contracts';
+import {errorBody,requestId,metadata} from './foundation/contracts';
 import {readConfig} from './foundation/config';
 export function openapi(app:INestApplication){
-  const document=SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('Zalo Auto Tutor – Foundation').setVersion('0.11.0').setDescription('G10 worker RC; local development only.').addBearerAuth({type:'http',scheme:'bearer'}).build());
+  const document=SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('Zalo Auto Tutor – Foundation').setVersion(metadata.version).setDescription('G15 controlled inbound pilot RC; not production-ready.').addBearerAuth({type:'http',scheme:'bearer'}).build());
   return document;
 }
 export async function createApp(){

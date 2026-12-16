@@ -52,3 +52,8 @@ Owner marked G6.1 checklist complete; not independent runtime evidence. Personal
 
 ## G8 — Mobile Foundation v0.9.0 RC
 Owner explicitly reports G7 all PASS, including checklist; independent runtime log not supplied. Flutter source with identity UI, secure refresh design, Riverpod, workspace switching, read-only class/student/calendar/forecast screens, organization navigation shell, and generation scripts for Android/iOS. 130 Node regression/static tests pass. Flutter SDK unavailable here: 8 unit/widget and 2 native tests (storage round trip and mock HTTP navigation) written but not executed; Android/iOS builds, plugin and real backend smoke pending. Persistent offline business data cache deferred, no production endpoint. See [G8](G8/README.md). G9 Tutor Bot Engine next after acceptance/deferral decision.
+
+## G15 — 0.15.0-rc.1 controlled pilot (release candidate, not commercial release)
+- G15.1: integrated baseline, frozen historical installer fixtures, full offline suite, actual synthetic PostgreSQL/manual/GMF smoke and backend tests.
+- G15.2: conditional inbound authorization interlock, redacted per-workspace status, worker queue monitoring and one-event manual input in Web. Existing parser, matching, drafts and inbox are reused. GMF configuration or history does not verify live provider delivery.
+- G15 acceptance: browser synthetic, admin DB, concurrent replay, outage/recovery, independent production/security/device/beta gates. See [acceptance matrix](G15/README.md). G16 is blocked until owner signs off on remaining deployment and beta gates; release candidate does not mean all external gates are complete.

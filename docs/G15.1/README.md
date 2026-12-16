@@ -20,3 +20,6 @@ No batch, no automatic retry or scraping, no outbound Zalo messages. Server rech
 
 ## Official GMF limitations
 Existing G10.2 mapping is one server-configured personal workspace plus approved GMF group IDs; it does NOT read personal groups or list memberships. Official documentation: https://oa.zalo.me/home/documents/vie/guides/quan-ly-nhom-gmf_1954166378348758227 and https://developers.zalo.me/docs . A real OA pilot requires app/OA authorization, permitted group, official webhook registration, HTTPS ingress restricted to webhook path, actual handshake and delivery test. Do not expose dev API or turn on credentials until deployment security review. No QR automation, no extraction of Zalo tokens/cookies, no claims of live connection. G15.2 needs an authorized event source; until then the manual bridge is the usable fallback.
+
+## Integrated G15 RC note
+The actual `g15-connection-db.mjs` synthetic smoke has now passed on PostgreSQL 16.16, as recorded in [G15 verification](../G15/VERIFICATION.md). The Windows wrapper itself is still pending a Windows/Docker run. Use [G15 internal pilot](../G15/README.md) for the supported demo launcher and [G15.2](../G15.2/README.md) for the new Web connection status and separate authorization interlock.

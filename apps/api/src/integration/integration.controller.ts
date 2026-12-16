@@ -9,6 +9,7 @@ export class IntegrationController {
  constructor(private readonly worker:WorkerService,private readonly identity:IdentityService){}
  private auth(r:Request){this.identity.limit(r.socket.remoteAddress??'unknown','protected');return r.headers.authorization;}
  @Get('status') status(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.worker.integrationStatus(this.auth(r),w);}
+ @Get('zalo/pilot') pilot(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.worker.pilotStatus(this.auth(r),w);}
  @Put('push/device') register(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.worker.registerPush(this.auth(r),w,b);}
  @Delete('push/device') revoke(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.worker.revokePush(this.auth(r),w);}
  @Post('zalo/webhook') @HttpCode(200) async webhook(@Req() r:Request){

@@ -10,6 +10,7 @@ import {page,uuid,IdentityError} from '../auth/security';
 import {assertVersion,ContractError} from '../foundation/contracts';
 import {deviceInput,pushEnabled,pushKey,zaloConfig} from '../integration/rules';
 import type {PushResult} from '../integration/rules';
+import {pilotReport,pilotJobSelect} from '../integration/pilot';
 import {encryptContact,decryptContact} from '../tutor/rules';
 import {ingress,controlInput,checkDuplicate,MAX_JOBS,MAX_ATTEMPTS,LEASE_MS,JOB_TTL_MS,ownsLease,failedAttempt,notificationCount,capabilities} from './rules';
 type Tx=Prisma.TransactionClient;
@@ -40,6 +41,13 @@ export class WorkerService {
  enqueue(h:unknown,w:unknown,raw:unknown){const b=ingress(raw);return this.identity.withPersonalWorkspace(h,w,(tx,a)=>this.enqueueInScope(tx,a,b));}
  enqueueZalo(a:Actor,raw:unknown){const b=ingress(raw,'ZALO_GMF');return this.scope(a,(tx,a)=>this.enqueueInScope(tx,a,b));}
  integrationStatus(h:unknown,w:unknown){return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const ctl=await this.ctl(tx,a.wid),cfg=zaloConfig(process.env);return {zaloReceiveConfigured:!!cfg&&cfg.actor.wid===a.wid&&cfg.actor.uid===a.uid,zaloSend:false,pushConfigured:pushEnabled(process.env),deviceRegistered:!!ctl?.pushDeviceId&&ctl.pushFamilyId===a.familyId,platform:ctl?.pushPlatform??null};});}
+ pilotStatus(h:unknown,w:unknown){return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{
+  const ctl=await this.ctl(tx,a.wid),{settings}=await this.bot.config(tx,a.wid),cfg=zaloConfig(process.env);
+  const configured=!!cfg&&cfg.actor.wid===a.wid&&cfg.actor.uid===a.uid;
+  // Job history is capped at MAX_JOBS by enqueue; never load raw messages, IDs or credentials.
+  const jobs=await tx.workerJob.findMany({where:{workspaceId:a.wid},select:pilotJobSelect,take:MAX_JOBS});
+  return pilotReport({botEnabled:settings.enabled,workerEnabled:!!ctl?.enabled,globalPaused:!await globalWorkerAllowed(tx),subscriptionAllowsWorker:await subscriptionAllowed(tx,a.wid,'TUTOR_WORKER'),heartbeatAt:ctl?.heartbeatAt??null,configuredGroups:settings.groups,configuredGmfGroups:configured?cfg!.groups:[],gmfConfigured:configured,jobs,maxJobs:MAX_JOBS});
+ });}
  registerPush(h:unknown,w:unknown,raw:unknown){const b=deviceInput(raw),key=pushKey(process.env);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const old=await this.ctl(tx,a.wid);if(old?.pushTokenHash===b.hash&&old.pushFamilyId===a.familyId&&old.pushPlatform===b.platform&&old.pushDeviceId){return {registered:true,platform:b.platform};}const deviceId=randomUUID(),data={pushDeviceId:deviceId,pushTokenCiphertext:encryptContact(b.token,`push:${a.wid}:${deviceId}`,key),pushTokenHash:b.hash,pushFamilyId:a.familyId,pushPlatform:b.platform};try{await tx.workerControl.upsert({where:{workspaceId:a.wid},create:{workspaceId:a.wid,...data},update:data});}catch(err){if((err as {code?:string}).code==='P2002')throw new ContractError(409,'DEVICE_CONFLICT','Device already registered');throw err;}await this.audit(tx,a,'PUSH_REGISTERED',deviceId);return {registered:true,platform:b.platform};});}
  revokePush(h:unknown,w:unknown){return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const row=await this.ctl(tx,a.wid);if(row?.pushDeviceId){await tx.workerControl.update({where:{id:row.id},data:{pushDeviceId:null,pushTokenCiphertext:null,pushTokenHash:null,pushFamilyId:null,pushPlatform:null}});await this.audit(tx,a,'PUSH_REVOKED',row.pushDeviceId);}return {registered:false};});}
  private async activePushFamily(tx:Tx,a:Actor,familyId:string){return (await tx.session.count({where:{userId:a.uid,familyId,revokedAt:null,expiresAt:{gt:new Date()}}}))>0;}

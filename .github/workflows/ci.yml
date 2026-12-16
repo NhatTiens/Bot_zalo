@@ -1,4 +1,4 @@
-name: G10 verification
+name: G15 pilot verification
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -22,15 +22,18 @@ jobs:
       MIGRATION_DATABASE_URL: postgresql://tutor_migrator:ci_migrator_only@127.0.0.1:55432/tutor_test
       APP_ENV: test
       EXTERNAL_ACTIONS: 'false'
+      ZALO_WEBHOOK_ENABLED: 'false'
+      PUSH_ENABLED: 'false'
+      G151_DISPOSABLE: 'true'
+      G15_PILOT_DISPOSABLE: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve initial lock or install locked dependencies
+      - name: Install audited locked dependencies
         working-directory: apps/api
-        run: |
-          if test -f package-lock.json; then npm ci; else npm install; fi
+        run: npm ci
       - uses: actions/upload-artifact@v4
         with:
           name: backend-lockfile
@@ -42,7 +45,12 @@ jobs:
       - run: docker compose up -d --wait db
       - run: npm --prefix apps/api run migrate
       - run: npm --prefix apps/api run migrate
+      - run: node scripts/g15-pilot-demo.mjs --smoke
       - run: npm --prefix apps/api test
+      - name: G15.1 actual API/DB synthetic connection smoke
+        run: |
+          export GUARDIAN_CONTACT_KEY=$(node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+          node scripts/g15-connection-db.mjs
       - run: bash infrastructure/test-db-outage.sh
       - run: npm --prefix apps/api run openapi
       - uses: actions/upload-artifact@v4
@@ -60,3 +68,48 @@ jobs:
       - name: Cleanup CI test database
         if: always()
         run: docker compose down -v
+  admin-database:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci_migrator_only
+      TUTOR_APP_PASSWORD: ci_app_only
+      DB_NAME: tutor_test
+      DB_PORT: 55479
+      DATABASE_URL: postgresql://tutor_app:ci_app_only@127.0.0.1:55479/tutor_test
+      MIGRATION_DATABASE_URL: postgresql://tutor_migrator:ci_migrator_only@127.0.0.1:55479/tutor_test
+      APP_ENV: test
+      EXTERNAL_ACTIONS: 'false'
+      G15_ADMIN_DISPOSABLE: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix apps/api ci
+      - run: docker compose -p tutor-g15-test-admin up -d --wait db
+      - run: npm --prefix apps/api run migrate
+      - run: node scripts/g15-admin-db.mjs
+      - name: Cleanup isolated admin database
+        if: always()
+        run: docker compose -p tutor-g15-test-admin down -v
+  web-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated browser test dependency
+        run: npm install --prefix "$RUNNER_TEMP/g15-browser" --no-save playwright@1.62.1
+      - run: node "$RUNNER_TEMP/g15-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: G15 desktop/mobile viewport browser test
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/g15-browser/node_modules/playwright/index.mjs" node tests/g15-web.browser.mjs
+  recovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix apps/api ci
+      - run: bash infrastructure/test-g15-recovery.sh

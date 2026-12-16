@@ -1,4 +1,4 @@
-name: G8 Mobile checks
+name: G15 mobile build checks (device E2E separate)
 on:
   push:
   pull_request:

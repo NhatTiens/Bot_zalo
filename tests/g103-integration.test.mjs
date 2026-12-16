@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {cre
 import {signedZalo,zaloConfig,deviceInput,pushKey,pushEnabled,accountInput,assertion,pushPayload,FcmSender} from '../apps/api/src/integration/rules.ts';
 import {ingress} from '../apps/api/src/worker/rules.ts';
 const uid='00000000-0000-4000-8000-000000000001',wid='00000000-0000-4000-8000-000000000002';
-const env={ZALO_WEBHOOK_ENABLED:'true',ZALO_APP_ID:'app-1',ZALO_OA_ID:'oa-1',ZALO_OA_SECRET:'synthetic-not-real-secret',ZALO_ALLOWED_GROUPS:'group-1',ZALO_OWNER_ID:uid,ZALO_WORKSPACE_ID:wid};
+const env={APP_ENV:'test',ZALO_WEBHOOK_ENABLED:'true',ZALO_APP_ID:'app-1',ZALO_OA_ID:'oa-1',ZALO_OA_SECRET:'synthetic-not-real-secret',ZALO_ALLOWED_GROUPS:'group-1',ZALO_OWNER_ID:uid,ZALO_WORKSPACE_ID:wid};
 const cfg=zaloConfig(env),now=1796947200000;const event={app_id:'app-1',oa_id:'oa-1',timestamp:String(now),event_name:'user_send_group_text',sender:{id:'sender-1'},recipient:{id:'group-1'},message:{msg_id:'m-1',text:'BH123. Toán 11'}};
 function sign(e=event){const raw=Buffer.from(JSON.stringify(e));return [raw,'mac='+createHash('sha256').update(cfg.appId).update(raw).update(e.timestamp).update(cfg.secret).digest('hex')];}
 const verify=e=>signedZalo(...sign(e),cfg,now);

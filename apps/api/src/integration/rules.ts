@@ -6,6 +6,9 @@ const unavailable=()=>new ContractError(503,'INTEGRATION_UNAVAILABLE','Integrati
 export type Env=Record<string,string|undefined>;
 export function zaloConfig(env:Env){
  if(env.ZALO_WEBHOOK_ENABLED!=='true')return null;
+ // A local operator must separately attest provider authorization outside synthetic tests.
+ // This is a deployment interlock, not verification of provider permissions.
+ if(env.APP_ENV!=='test'&&env.G15_GMF_AUTHORIZED!=='true')return null;
  const id=(s:unknown)=>{if(typeof s!=='string'||!/^[a-zA-Z0-9_.:-]{1,100}$/.test(s))throw unavailable();return s;};
  const secret=env.ZALO_OA_SECRET;if(!secret||secret.length<16||secret.length>512)throw unavailable();
  const groups=(env.ZALO_ALLOWED_GROUPS??'').split(',').map(s=>s.trim()).filter(Boolean).map(id);if(!groups.length||groups.length>60)throw unavailable();

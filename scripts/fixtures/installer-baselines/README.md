@@ -1,6 +1,6 @@
 # Frozen installer baselines
 
-Each copy is LF-normalized and matches its independently pinned installer anchor/base SHA-256. Tests never use mutable active runtime files. Do not update the hashes to make tests pass.
+Each copy is LF-normalized and matches its independently pinned installer anchor/base SHA-256. Tests never use mutable active runtime files. Do not update the hashes to make tests pass. Git attributes pin LF in future checkouts; test readers canonicalize CRLF to LF before validating the same independently pinned digest, matching the installer baseline normalization. Historical payload digests remain byte-exact.
 
 | Stage | Path | SHA-256 | Provenance |
 |---|---|---|---|

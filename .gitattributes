@@ -1,0 +1,5 @@
+# Frozen text fixtures must retain canonical LF bytes across platforms.
+scripts/fixtures/installer-baselines/** text eol=lf
+
+# Versioned installer manifests and payloads are byte-exact (including binary assets).
+updates/** -text

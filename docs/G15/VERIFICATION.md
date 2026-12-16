@@ -28,3 +28,6 @@ Actual local environment: Node 22.24.0 for Node regression, API and PostgreSQL; 
 - Remote CI/CD, container build, Flutter analyzer/build and device E2E: not executed here.
 - OA/GMF authorization, live provider handshake and group delivery: explicitly deferred (owner chose internal pilot). Provider flags stay false; signed synthetic tests do not prove real provider compatibility.
 - Production capacity/load target, independent security review, customer-data beta, payment, TLS, store release: not part of accepted pilot; G16 requires separate approval.
+
+## Windows checkout hotfix
+The owner's Windows log after applying the original G15 patch showed 410/422 passing, with 12 fixture failures in G13B2/G14A. Both actual mismatched hashes were reproduced exactly by converting the corresponding frozen LF files to CRLF. The hotfix preserves every pinned digest and historical payload checksum, canonicalizes only CRLF before hashing the frozen text baselines, pins LF for these fixture paths in Git, and adds a Windows runner to offline CI. Re-ran all 422 tests under Node 22 with all frozen baselines deliberately converted to CRLF: 422 PASS, 0 FAIL. The actual Windows retry remains for the owner.

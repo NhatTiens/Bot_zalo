@@ -1,0 +1,22 @@
+# External data volume. A missing volume must never silently become an empty database.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tutor_migrator
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Missing local database key}
+      POSTGRES_DB: tutor_dev
+      TUTOR_APP_PASSWORD: ${TUTOR_APP_PASSWORD:?Missing local runtime key}
+    ports: ["127.0.0.1:${G158_DB_PORT:?Missing port}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/01-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tutor_migrator -d tutor_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+volumes:
+  pgdata:
+    external: true
+    name: ${G158_VOLUME:?Missing volume}

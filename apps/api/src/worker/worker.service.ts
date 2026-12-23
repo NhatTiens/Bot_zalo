@@ -1,15 +1,20 @@
 import {Injectable} from '@nestjs/common';
 import {Prisma} from '@prisma/client';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {requireSubscription,subscriptionAllowed} from '../subscription/access';
 import {IdentityService} from '../auth/identity.service';
 import {PrismaService} from '../database/prisma.service';
 import {globalWorkerAllowed,requireGlobalWorker} from '../database/worker-gate';
+import {personalRuntime,personalCommand,preparePersonal,type Input as PersonalInput,type PersonalBridge} from '../integration/personal';
 import {BotService} from '../bot/bot.service';
 import {page,uuid,IdentityError} from '../auth/security';
 import {assertVersion,ContractError} from '../foundation/contracts';
 import {deviceInput,pushEnabled,pushKey,zaloConfig} from '../integration/rules';
 import type {PushResult} from '../integration/rules';
+import {pollConversation} from '../integration/oa-poll';
+import {oaDirectConfig,oaDirectSourceAllowed} from '../integration/oa-direct';
+import {botPlatformConfig,botPlatformSourceAllowed,mapBotUpdate,nextBotUpdate,verifyBot,BotProviderError} from '../integration/bot-platform';
+import type {BotPlatformConfig} from '../integration/bot-platform';
 import {pilotReport,pilotJobSelect} from '../integration/pilot';
 import {encryptContact,decryptContact} from '../tutor/rules';
 import {ingress,controlInput,checkDuplicate,MAX_JOBS,MAX_ATTEMPTS,LEASE_MS,JOB_TTL_MS,ownsLease,failedAttempt,notificationCount,capabilities} from './rules';
@@ -37,16 +42,212 @@ export class WorkerService {
  private async gate(tx:Tx,wid:string){const control=await this.ctl(tx,wid),{settings}=await this.bot.config(tx,wid);return {enabled:!!control?.enabled&&settings.enabled&&await globalWorkerAllowed(tx)&&await subscriptionAllowed(tx,wid,'TUTOR_WORKER'),settings};}
  get(h:unknown,w:unknown){return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const r=await this.ctl(tx,a.wid),{settings}=await this.bot.config(tx,a.wid);return {enabled:r?.enabled??false,version:r?.version??1,heartbeatAt:r?.heartbeatAt??null,botEnabled:settings.enabled,globalPaused:!await globalWorkerAllowed(tx),capabilities};});}
  set(h:unknown,w:unknown,raw:unknown,v:string|undefined){const enabled=controlInput(raw);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const old=await this.ctl(tx,a.wid);assertVersion(v,old?.version??1);if(enabled)await requireGlobalWorker(tx);if(enabled)await requireSubscription(tx,a.wid,'TUTOR_WORKER');const row=await tx.workerControl.upsert({where:{workspaceId:a.wid},create:{workspaceId:a.wid,enabled,version:2},update:{enabled,version:{increment:1}}});await this.audit(tx,a,enabled?'WORKER_ENABLED':'WORKER_STOPPED',row.id);return {enabled:row.enabled,version:row.version,capabilities};});}
- private async enqueueInScope(tx:Tx,a:Actor,b:ReturnType<typeof ingress>){const old=await tx.workerJob.findUnique({where:{workspaceId_fingerprint:{workspaceId:a.wid,fingerprint:b.fingerprint}}});if(old){checkDuplicate(old.digest,b.digest);return {id:old.id,status:old.status,duplicate:true,externalActions:false};}await requireSubscription(tx,a.wid,'TUTOR_WORKER');const gate=await this.gate(tx,a.wid);if(!gate.enabled)throw stopped();if(!gate.settings.groups.includes(b.group)||(gate.settings.senders.length&&!gate.settings.senders.includes(b.sender)))throw new ContractError(403,'SOURCE_NOT_ALLOWED','Source is not allowed');if(await tx.workerJob.count({where:{workspaceId:a.wid}})>=MAX_JOBS)throw new ContractError(422,'QUEUE_LIMIT','Queue history limit reached');const now=new Date(),row=await tx.workerJob.create({data:{workspaceId:a.wid,fingerprint:b.fingerprint,digest:b.digest,sourceKind:b.source,sourceGroup:b.group,sourceSender:b.sender,message:b.message,availableAt:now,expiresAt:new Date(now.getTime()+JOB_TTL_MS)}});await this.audit(tx,a,b.source==='ZALO_GMF'?'ZALO_EVENT_QUEUED':'MANUAL_EVENT_QUEUED',row.id);return {id:row.id,status:row.status,duplicate:false,externalActions:false};}
+ private async enqueueInScope(tx:Tx,a:Actor,b:ReturnType<typeof ingress>){const old=await tx.workerJob.findUnique({where:{workspaceId_fingerprint:{workspaceId:a.wid,fingerprint:b.fingerprint}}});if(old){checkDuplicate(old.digest,b.digest);return {id:old.id,status:old.status,duplicate:true,externalActions:false};}await requireSubscription(tx,a.wid,'TUTOR_WORKER');const gate=await this.gate(tx,a.wid);if(!gate.enabled)throw stopped();if(!gate.settings.groups.includes(b.group)||(gate.settings.senders.length&&!gate.settings.senders.includes(b.sender)))throw new ContractError(403,'SOURCE_NOT_ALLOWED','Source is not allowed');if(await tx.workerJob.count({where:{workspaceId:a.wid}})>=MAX_JOBS)throw new ContractError(422,'QUEUE_LIMIT','Queue history limit reached');const now=new Date(),row=await tx.workerJob.create({data:{workspaceId:a.wid,fingerprint:b.fingerprint,digest:b.digest,sourceKind:b.source,sourceGroup:b.group,sourceSender:b.sender,message:b.message,availableAt:now,expiresAt:new Date(now.getTime()+JOB_TTL_MS)}});await this.audit(tx,a,b.source==='ZALO_GMF'?'ZALO_EVENT_QUEUED':b.source==='ZALO_OA_DIRECT'?'ZALO_OA_DIRECT_QUEUED':b.source==='ZALO_BOT_PLATFORM'?'ZALO_BOT_PLATFORM_QUEUED':'MANUAL_EVENT_QUEUED',row.id);return {id:row.id,status:row.status,duplicate:false,externalActions:false};}
  enqueue(h:unknown,w:unknown,raw:unknown){const b=ingress(raw);return this.identity.withPersonalWorkspace(h,w,(tx,a)=>this.enqueueInScope(tx,a,b));}
  enqueueZalo(a:Actor,raw:unknown){const b=ingress(raw,'ZALO_GMF');return this.scope(a,(tx,a)=>this.enqueueInScope(tx,a,b));}
- integrationStatus(h:unknown,w:unknown){return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const ctl=await this.ctl(tx,a.wid),cfg=zaloConfig(process.env);return {zaloReceiveConfigured:!!cfg&&cfg.actor.wid===a.wid&&cfg.actor.uid===a.uid,zaloSend:false,pushConfigured:pushEnabled(process.env),deviceRegistered:!!ctl?.pushDeviceId&&ctl.pushFamilyId===a.familyId,platform:ctl?.pushPlatform??null};});}
+ // Only registered by the local launcher. There is no HTTP endpoint for injecting events.
+ private personal?:{owner:Actor;bridge:PersonalBridge;demo:boolean};
+ private personalFor(a:Actor){
+  const binding=this.personal;
+  return binding&&binding.owner.uid===a.uid&&binding.owner.wid===a.wid&&personalRuntime(binding.demo)?binding.bridge:null;
+ }
+ attachPersonal(owner:Actor,bridge:PersonalBridge){
+  const demo=bridge.snapshot().demo;
+  if(this.personal||!personalRuntime(demo))throw missing();
+  const a={uid:uuid(owner.uid),wid:uuid(owner.wid)};
+  this.personal={owner:a,bridge,demo};
+  bridge.bind((input,active)=>this.personalEvent(a,input,active,demo));
+ }
+ personalView(h:unknown,w:unknown){
+  return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{
+   const bridge=this.personalFor(a);if(!bridge)throw missing();
+   const gate=await this.gate(tx,a.wid),state=bridge.snapshot(),ctl=await this.ctl(tx,a.wid);
+   const heartbeat=ctl?.heartbeatAt?.getTime()??0;
+   const enabled=gate.enabled&&Date.now()-heartbeat<60000&&state.selected.every(k=>gate.settings.groups.includes(k));
+   if(!bridge.storage)return {...state,enabled};
+   const where={workspaceId:a.wid};
+   return {...state,enabled,storage:{...bridge.storage(),groups:gate.settings.groups.length,
+    worker:!!ctl?.enabled,bot:gate.settings.enabled,globalPaused:!await globalWorkerAllowed(tx),
+    decisions:await tx.botDecision.count({where}),jobs:await tx.workerJob.count({where})}};
+  });
+ }
+ async personalControl(h:unknown,w:unknown,raw:unknown){
+  const {action,groups,epoch}=personalCommand(raw);
+  const {bridge,preferred}=await this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{
+   const link=this.personalFor(a);if(!link)throw missing();
+   if(action==='watch'){
+    if(!link.accepts(groups,epoch))throw stopped();
+    const {settings,version}=await this.bot.config(tx,a.wid);
+    if(!(await this.gate(tx,a.wid)).enabled)throw stopped();
+    const changed=await tx.botConfig.updateMany({where:{workspaceId:a.wid,version},data:{settings:{...settings,groups},version:{increment:1}}});
+    if(changed.count!==1)throw stopped();
+    await this.audit(tx,a,'PERSONAL_GROUPS_SELECTED',a.wid);
+   }
+   // The database is authoritative after the first selection, including after a restore.
+   let preferred:string[]|undefined;
+   if(link.storage&&(action==='connect'||action==='resume')){
+    const cfg=await this.bot.config(tx,a.wid);
+    if(cfg.version>1||cfg.settings.groups.length)preferred=cfg.settings.groups;
+   }
+   return {bridge:link,preferred};
+  });
+  const state=bridge.snapshot();
+  switch(action){
+   case 'connect': if(state.ready)throw stopped();bridge.connect(false,preferred);break;
+   case 'resume': if(state.ready||!state.remember||!state.hasSaved||state.demo)throw stopped();bridge.connect(true,preferred);break;
+   case 'watch': if(!bridge.watch(groups,epoch))throw stopped();break;
+   case 'backup': if(!bridge.backup)throw missing();await bridge.backup();break;
+   case 'pause': bridge.pause();break;
+   case 'disconnect': bridge.disconnect();break;
+   case 'forget': bridge.forget();break;
+   case 'sample':case 'low':if(!state.demo||!bridge.simulate(action))throw stopped();break;
+  }
+  return {accepted:true};
+ }
+ private async personalEvent(a:Actor,input:PersonalInput,active:()=>boolean,demo:boolean){
+  const skip={state:'SKIPPED' as const,matches:[]};
+  if(!active()||!this.personalFor(a))return skip;
+  const b=preparePersonal(input,demo);if(!b)return skip;
+  return this.scope(a,async(tx,a)=>{
+   const gate=await this.gate(tx,a.wid),ctl=await this.ctl(tx,a.wid);
+   if(!active()||!gate.enabled||!gate.settings.groups.includes(b.group)||
+    (gate.settings.senders.length&&!gate.settings.senders.includes(b.sender))||
+    !ctl?.heartbeatAt||Date.now()-ctl.heartbeatAt.getTime()>60000)return skip;
+   const existing=await tx.workerJob.findUnique({where:{workspaceId_fingerprint:{workspaceId:a.wid,fingerprint:b.fingerprint}}});
+   if(existing){checkDuplicate(existing.digest,b.digest);return {state:'DUPLICATE' as const,matches:[]};}
+   // G15.8 personal events are committed terminal-only. They do not occupy queue capacity.
+   const durable=!!this.personalFor(a)?.storage;
+   if(!durable&&await tx.workerJob.count({where:{workspaceId:a.wid}})>=MAX_JOBS)throw stopped();
+   const result=await this.bot.recordInScope(tx,a,{message:b.message,group:b.group,sender:b.sender},durable);
+   const now=new Date();
+   const job=await tx.workerJob.create({data:{workspaceId:a.wid,fingerprint:b.fingerprint,digest:b.digest,
+    sourceKind:b.source,sourceGroup:b.group,sourceSender:b.sender,message:null,attempts:1,status:'DONE',
+    availableAt:now,expiresAt:new Date(now.getTime()+JOB_TTL_MS),result:result.items,
+    notificationCount:notificationCount(result.items),pushState:'NONE'}});
+   await this.audit(tx,a,'PERSONAL_LISTING_CHECKED',job.id);
+   const matched=result.items.filter(x=>x.status==='MATCHED'&&!x.duplicate).map(x=>x.id);
+   const rows=matched.length?await tx.botDecision.findMany({where:{workspaceId:a.wid,id:{in:matched}},select:{id:true,details:true}}):[];
+   const matches=rows.map(row=>{
+    const d=row.details as {code:string|null;subject:string|null;decision:{perSession?:number}};
+    return {id:row.id,code:d.code,subject:d.subject,pay:d.decision.perSession??null};
+   });
+   if(!active()||!this.personalFor(a)||!await globalWorkerAllowed(tx))throw stopped();
+   return {state:result.items.every(x=>x.duplicate)?'DUPLICATE' as const:'DONE' as const,matches};
+  });
+ }
+ private oaPollBusy=false;
+ private oaPollNext=0;
+ async pollOaDirect(h:unknown,w:unknown){
+  const cfg=oaDirectConfig(process.env);
+  if(!cfg||cfg.mode!=='LOCAL_POLL')throw missing();
+  const actor=await this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{
+   if(!oaDirectSourceAllowed(cfg,a,cfg.group,cfg.senders[0]!))throw missing();
+   await requireSubscription(tx,a.wid,'TUTOR_WORKER');
+   const gate=await this.gate(tx,a.wid);if(!gate.enabled)throw stopped();
+   const ctl=await this.ctl(tx,a.wid),hb=ctl?.heartbeatAt?.getTime();
+   if(hb===undefined||hb>Date.now()+5000||Date.now()-hb>60000)throw stopped();
+   if(!gate.settings.groups.includes(cfg.group)||(gate.settings.senders.length&&!gate.settings.senders.includes(cfg.senders[0]!)))throw new ContractError(403,'SOURCE_NOT_ALLOWED','Source is not allowed');
+   return {uid:a.uid,wid:a.wid};
+  });
+  if(this.oaPollBusy||Date.now()<this.oaPollNext)throw new ContractError(429,'RATE_LIMITED','Try again later');
+  this.oaPollBusy=true;this.oaPollNext=Date.now()+10000;
+  try{
+   const inputs=await pollConversation(cfg);
+   let queued=0,duplicates=0;
+   for(const input of inputs){
+    const active=oaDirectConfig(process.env);
+    if(!active||active.mode!=='LOCAL_POLL'||active.oaId!==cfg.oaId||active.token!==cfg.token||active.from!==cfg.from||!oaDirectSourceAllowed(active,actor,input.group,input.sender))throw stopped();
+    const result=await this.enqueueOaDirect(actor,input);if(result.duplicate)duplicates++;else queued++;
+   }
+   return {profileVerified:true,queued,duplicates,externalActions:false};
+  }finally{this.oaPollBusy=false;}
+ }
+ enqueueOaDirect(a:Actor,raw:unknown){const b=ingress(raw,'ZALO_OA_DIRECT');if(!oaDirectSourceAllowed(oaDirectConfig(process.env),a,b.group,b.sender))throw missing();return this.scope(a,(tx,a)=>this.enqueueInScope(tx,a,b));}
+ private botPollBusy=false;
+ private botVerifiedKey='';
+ private botVerifiedAt=0;
+ private botPollState='DISABLED';
+ private botPollLastAt:string|null=null;
+ private botPollDuplicates=0;
+ private botPollIgnored=0;
+ private botWasPaused=false;
+ private botLastGate='';
+ private botMinimumDate=0;
+ private botPending:{input:NonNullable<ReturnType<typeof mapBotUpdate>>;key:string;gate:string;received:number}|null=null;
+ private botKey(cfg:BotPlatformConfig){return createHash('sha256').update(JSON.stringify([cfg.token,cfg.botId,cfg.chatType,cfg.chatId,cfg.senderId,cfg.actor,cfg.from])).digest('hex');}
+ private async botGate(tx:Tx,a:Actor,cfg:BotPlatformConfig){
+  if(!botPlatformSourceAllowed(cfg,a,cfg.group,cfg.sender))return null;
+  const control=await this.ctl(tx,a.wid),{settings,version}=await this.bot.config(tx,a.wid);
+  if(!control?.enabled||!settings.enabled||!settings.groups.includes(cfg.group)||!settings.senders.includes(cfg.sender)||!await globalWorkerAllowed(tx)||!await subscriptionAllowed(tx,a.wid,'TUTOR_WORKER'))return null;
+  const hb=control.heartbeatAt?.getTime();if(hb===undefined||hb>Date.now()+5000||Date.now()-hb>60000)return null;
+  const global=await tx.$queryRaw<Array<{version:number}>>`SELECT version FROM ops_worker_gate.state WHERE singleton`;
+  if(global.length!==1||await tx.workerJob.count({where:{workspaceId:a.wid}})>=MAX_JOBS)return null;
+  return JSON.stringify([control.version,version,global[0]!.version]);
+ }
+ // Trusted local orchestrator only; no route accepts arbitrary platform data.
+ // No DB transaction is held across a provider request. Recheck all gates before enqueue.
+ async pollBotPlatform(a:Actor,signal?:AbortSignal,http:typeof fetch=fetch):Promise<'PAUSED'|'IDLE'|'QUEUED'|'DUPLICATE'|'IGNORED'|'RETRY'|'BUSY'>{
+  if(this.botPollBusy)return 'BUSY';
+  this.botPollBusy=true;
+  try{
+   const cfg=botPlatformConfig(process.env);
+   if(!cfg||signal?.aborted||!botPlatformSourceAllowed(cfg,a,cfg.group,cfg.sender)){this.botPending=null;this.botWasPaused=true;this.botPollState='PAUSED';return 'PAUSED';}
+   const key=this.botKey(cfg);
+   const gate=await this.scope(a,(tx,actor)=>this.botGate(tx,actor,cfg));
+   if(!gate){this.botPending=null;this.botWasPaused=true;this.botPollState='PAUSED';return 'PAUSED';}
+   if(this.botWasPaused||(this.botLastGate&&this.botLastGate!==gate))this.botMinimumDate=Date.now();
+   this.botWasPaused=false;this.botLastGate=gate;
+   if(this.botPending&&(this.botPending.key!==key||this.botPending.gate!==gate||Date.now()-this.botPending.received>300000))this.botPending=null;
+   if(this.botVerifiedKey!==key||Date.now()-this.botVerifiedAt>300000){
+    const info=await verifyBot(cfg.token,signal,http);
+    if(info.botId!==cfg.botId)throw new BotProviderError('BOT_ID_MISMATCH');
+    if(cfg.chatType==='GROUP'&&!info.canJoinGroups)throw new BotProviderError('GROUP_UNAVAILABLE');
+    this.botVerifiedKey=key;this.botVerifiedAt=Date.now();
+   }
+   if(signal?.aborted){this.botPending=null;this.botWasPaused=true;this.botPollState='PAUSED';return 'PAUSED';}
+   if(!this.botPending){
+    if(await this.scope(a,(tx,actor)=>this.botGate(tx,actor,cfg))!==gate){this.botWasPaused=true;this.botPollState='PAUSED';return 'PAUSED';}
+    this.botPollState='POLLING';
+    const raw=await nextBotUpdate(cfg.token,signal,http);this.botPollLastAt=new Date().toISOString();
+    if(!raw){this.botPollState='CONNECTED';return 'IDLE';}
+    const input=mapBotUpdate(raw,{...cfg,from:Math.max(cfg.from,this.botMinimumDate)});
+    if(!input){this.botPollIgnored++;this.botPollState='CONNECTED';return 'IGNORED';}
+    this.botPending={input,key,gate,received:Date.now()};
+   }
+   if(signal?.aborted){this.botPending=null;this.botWasPaused=true;this.botPollState='PAUSED';return 'PAUSED';}
+   const pending=this.botPending!;
+   const result=await this.scope(a,async(tx,actor)=>{
+    const active=botPlatformConfig(process.env);
+    if(signal?.aborted||!active||this.botKey(active)!==pending.key||await this.botGate(tx,actor,active)!==pending.gate)return null;
+    return this.enqueueInScope(tx,actor,ingress(pending.input,'ZALO_BOT_PLATFORM'));
+   });
+   this.botPending=null;
+   if(!result){this.botWasPaused=true;this.botPollState='PAUSED';return 'PAUSED';}
+   this.botPollState='CONNECTED';
+   if(result.duplicate){this.botPollDuplicates++;return 'DUPLICATE';}
+   return 'QUEUED';
+  }catch(e){
+   // Provider errors are enumerated and sanitized; never expose URLs or raw payloads.
+   if(e instanceof BotProviderError){this.botVerifiedKey='';this.botPollState=e.code;}
+   else if(e instanceof ContractError&&['EVENT_CHANGED','INVALID_INPUT','SOURCE_NOT_ALLOWED','WORKER_STOPPED','QUEUE_LIMIT'].includes(e.code)){this.botPending=null;this.botPollState=e.code;}
+   else this.botPollState='RETRY';
+   return 'RETRY';
+  }finally{this.botPollBusy=false;}
+ }
+ integrationStatus(h:unknown,w:unknown){return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const ctl=await this.ctl(tx,a.wid),cfg=zaloConfig(process.env),direct=oaDirectConfig(process.env),platform=botPlatformConfig(process.env);return {botPlatformConfigured:!!platform&&platform.actor.wid===a.wid&&platform.actor.uid===a.uid,oaDirectConfigured:!!direct&&direct.actor.wid===a.wid&&direct.actor.uid===a.uid,zaloReceiveConfigured:!!cfg&&cfg.actor.wid===a.wid&&cfg.actor.uid===a.uid,zaloSend:false,pushConfigured:pushEnabled(process.env),deviceRegistered:!!ctl?.pushDeviceId&&ctl.pushFamilyId===a.familyId,platform:ctl?.pushPlatform??null};});}
  pilotStatus(h:unknown,w:unknown){return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{
   const ctl=await this.ctl(tx,a.wid),{settings}=await this.bot.config(tx,a.wid),cfg=zaloConfig(process.env);
   const configured=!!cfg&&cfg.actor.wid===a.wid&&cfg.actor.uid===a.uid;
-  // Job history is capped at MAX_JOBS by enqueue; never load raw messages, IDs or credentials.
-  const jobs=await tx.workerJob.findMany({where:{workspaceId:a.wid},select:pilotJobSelect,take:MAX_JOBS});
-  return pilotReport({botEnabled:settings.enabled,workerEnabled:!!ctl?.enabled,globalPaused:!await globalWorkerAllowed(tx),subscriptionAllowsWorker:await subscriptionAllowed(tx,a.wid,'TUTOR_WORKER'),heartbeatAt:ctl?.heartbeatAt??null,configuredGroups:settings.groups,configuredGmfGroups:configured?cfg!.groups:[],gmfConfigured:configured,jobs,maxJobs:MAX_JOBS});
+  const direct=oaDirectConfig(process.env),directConfigured=!!direct&&direct.actor.wid===a.wid&&direct.actor.uid===a.uid;
+  const platform=botPlatformConfig(process.env),platformConfigured=!!platform&&platform.actor.wid===a.wid&&platform.actor.uid===a.uid;
+  const bridge=this.personalFor(a),personalKinds=['ZALO_PERSONAL_QR','PERSONAL_DEMO'];
+  // Aggregate archived decisions without pulling the full history into the pilot response.
+  const jobs=await tx.workerJob.findMany({where:{workspaceId:a.wid,...(bridge?.storage?{sourceKind:{notIn:personalKinds}}:{})},select:pilotJobSelect,take:MAX_JOBS});
+  const report=pilotReport({botEnabled:settings.enabled,workerEnabled:!!ctl?.enabled,globalPaused:!await globalWorkerAllowed(tx),subscriptionAllowsWorker:await subscriptionAllowed(tx,a.wid,'TUTOR_WORKER'),heartbeatAt:ctl?.heartbeatAt??null,configuredGroups:settings.groups,configuredGmfGroups:configured?cfg!.groups:[],gmfConfigured:configured,oaDirectConfigured:directConfigured,oaDirectMode:directConfigured?direct!.mode:undefined,oaDirectGroup:directConfigured?direct!.group:undefined,oaDirectAllowedSenders:directConfigured?direct!.senders:[],configuredSenders:settings.senders,botPlatformConfigured:platformConfigured,botPlatformGroup:platformConfigured?platform!.group:undefined,botPlatformSender:platformConfigured?platform!.sender:undefined,botPlatformState:platformConfigured?this.botPollState:undefined,botPlatformVerified:platformConfigured&&this.botVerifiedKey===this.botKey(platform!)&&Date.now()-this.botVerifiedAt<=300000,botPlatformDuplicates:platformConfigured?this.botPollDuplicates:0,botPlatformIgnored:platformConfigured?this.botPollIgnored:0,botPlatformLastPollAt:platformConfigured?this.botPollLastAt:null,jobs,maxJobs:MAX_JOBS});
+  if(!bridge)return report;
+  const personalJobCount=bridge.storage?await tx.workerJob.count({where:{workspaceId:a.wid,sourceKind:{in:personalKinds}}}):jobs.filter(j=>personalKinds.includes(j.sourceKind)).length;
+  if(bridge.storage){report.queue.done+=personalJobCount;report.queue.total+=personalJobCount;}
+  return {...report,personalQrSupported:true,personalDemo:bridge.snapshot().demo,personalJobCount};
  });}
  registerPush(h:unknown,w:unknown,raw:unknown){const b=deviceInput(raw),key=pushKey(process.env);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const old=await this.ctl(tx,a.wid);if(old?.pushTokenHash===b.hash&&old.pushFamilyId===a.familyId&&old.pushPlatform===b.platform&&old.pushDeviceId){return {registered:true,platform:b.platform};}const deviceId=randomUUID(),data={pushDeviceId:deviceId,pushTokenCiphertext:encryptContact(b.token,`push:${a.wid}:${deviceId}`,key),pushTokenHash:b.hash,pushFamilyId:a.familyId,pushPlatform:b.platform};try{await tx.workerControl.upsert({where:{workspaceId:a.wid},create:{workspaceId:a.wid,...data},update:data});}catch(err){if((err as {code?:string}).code==='P2002')throw new ContractError(409,'DEVICE_CONFLICT','Device already registered');throw err;}await this.audit(tx,a,'PUSH_REGISTERED',deviceId);return {registered:true,platform:b.platform};});}
  revokePush(h:unknown,w:unknown){return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const row=await this.ctl(tx,a.wid);if(row?.pushDeviceId){await tx.workerControl.update({where:{id:row.id},data:{pushDeviceId:null,pushTokenCiphertext:null,pushTokenHash:null,pushFamilyId:null,pushPlatform:null}});await this.audit(tx,a,'PUSH_REVOKED',row.pushDeviceId);}return {registered:false};});}
@@ -56,7 +257,9 @@ export class WorkerService {
  async maySendPush(a:Actor){return this.scope(a,async(tx,a)=>(await this.gate(tx,a.wid)).enabled);}
  async finishPush(a:Actor,claim:{id:string;target:string},result:PushResult|'SKIPPED'){return this.scope(a,async(tx,a)=>{await tx.workerJob.updateMany({where:{workspaceId:a.wid,id:claim.id,pushTargetId:claim.target,pushState:'SENDING'},data:{pushState:result,pushAt:new Date()}});});}
 
- list(h:unknown,w:unknown,l:unknown,c:unknown,inbox=false){const p=page(l,c);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const rows=await tx.workerJob.findMany({where:{workspaceId:a.wid,...(inbox?{notificationCount:{gt:0}}:{}),...(p.cursor?{id:{gt:p.cursor}}:{})},select,orderBy:{id:'asc'},take:p.limit+1});const items=rows.slice(0,p.limit);return {items,nextCursor:rows.length>p.limit?items.at(-1)!.id:null,externalActions:false};});}
+ list(h:unknown,w:unknown,l:unknown,c:unknown,inbox=false){const p=page(l,c);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const rows=this.personalFor(a)?.storage?
+  await tx.workerJob.findMany({where:{workspaceId:a.wid,...(inbox?{notificationCount:{gt:0}}:{})},select,orderBy:[{createdAt:'desc'},{id:'desc'}],...(p.cursor?{cursor:{id:p.cursor},skip:1}:{}),take:p.limit+1}):
+  await tx.workerJob.findMany({where:{workspaceId:a.wid,...(inbox?{notificationCount:{gt:0}}:{}),...(p.cursor?{id:{gt:p.cursor}}:{})},select,orderBy:{id:'asc'},take:p.limit+1});const items=rows.slice(0,p.limit);return {items,nextCursor:rows.length>p.limit?items.at(-1)!.id:null,externalActions:false};});}
  read(h:unknown,w:unknown,raw:unknown){const id=uuid(raw);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const row=await tx.workerJob.findFirst({where:{id,workspaceId:a.wid,notificationCount:{gt:0}}});if(!row)throw missing();if(!row.readAt)await tx.workerJob.update({where:{id},data:{readAt:new Date()}});return {accepted:true};});}
  async claim(a:Actor){return this.scope(a,async(tx,a)=>{const now=new Date(),ctl=await this.ctl(tx,a.wid);if(!ctl)return null;
   await tx.workerControl.update({where:{id:ctl.id},data:{heartbeatAt:now}});
@@ -68,8 +271,8 @@ export class WorkerService {
  });}
  async process(a:Actor,claim:{id:string;leaseToken:string}){return this.scope(a,async(tx,a)=>{const now=new Date(),row=await tx.workerJob.findFirst({where:{id:claim.id,workspaceId:a.wid}});if(!row||!ownsLease(row,claim.leaseToken,now))return 'STALE';const gate=await this.gate(tx,a.wid);if(!gate.enabled){await tx.workerJob.update({where:{id:row.id},data:{status:'PENDING',attempts:{decrement:1},leaseToken:null,leaseUntil:null,availableAt:now}});return 'PAUSED';}
   const z=row.sourceKind==='ZALO_GMF'?zaloConfig(process.env):null;
-  if((row.sourceKind==='ZALO_GMF'&&(!z||z.actor.uid!==a.uid||z.actor.wid!==a.wid||!z.groups.includes(row.sourceGroup)))||!gate.settings.groups.includes(row.sourceGroup)||(gate.settings.senders.length&&!gate.settings.senders.includes(row.sourceSender))){await tx.workerJob.update({where:{id:row.id},data:{...terminal,status:'DEAD',reason:'SOURCE_REVOKED'}});return 'DEAD';}
-  const result=await this.bot.recordInScope(tx,a,{message:row.message!,group:row.sourceGroup,sender:row.sourceSender});const count=notificationCount(result.items),ctl=await this.ctl(tx,a.wid);const push=count>0&&pushEnabled(process.env)&&ctl?.pushDeviceId&&ctl.pushFamilyId&&await this.activePushFamily(tx,a,ctl.pushFamilyId)?{pushState:'PENDING',pushTargetId:ctl.pushDeviceId,pushAt:now}:{};await tx.workerJob.update({where:{id:row.id},data:{...terminal,status:'DONE',reason:null,result:result.items,notificationCount:notificationCount(result.items),...push}});return 'DONE';
+  if((row.sourceKind==='ZALO_GMF'&&(!z||z.actor.uid!==a.uid||z.actor.wid!==a.wid||!z.groups.includes(row.sourceGroup)))||(row.sourceKind==='ZALO_OA_DIRECT'&&!oaDirectSourceAllowed(oaDirectConfig(process.env),a,row.sourceGroup,row.sourceSender))||(row.sourceKind==='ZALO_BOT_PLATFORM'&&(!botPlatformSourceAllowed(botPlatformConfig(process.env),a,row.sourceGroup,row.sourceSender)||!gate.settings.senders.includes(row.sourceSender)))||!gate.settings.groups.includes(row.sourceGroup)||(gate.settings.senders.length&&!gate.settings.senders.includes(row.sourceSender))){await tx.workerJob.update({where:{id:row.id},data:{...terminal,status:'DEAD',reason:'SOURCE_REVOKED'}});return 'DEAD';}
+  const result=await this.bot.recordInScope(tx,a,{message:row.message!,group:row.sourceGroup,sender:row.sourceSender});const count=notificationCount(result.items),ctl=await this.ctl(tx,a.wid);const push=row.sourceKind!=='ZALO_OA_DIRECT'&&row.sourceKind!=='ZALO_BOT_PLATFORM'&&count>0&&pushEnabled(process.env)&&ctl?.pushDeviceId&&ctl.pushFamilyId&&await this.activePushFamily(tx,a,ctl.pushFamilyId)?{pushState:'PENDING',pushTargetId:ctl.pushDeviceId,pushAt:now}:{};await tx.workerJob.update({where:{id:row.id},data:{...terminal,status:'DONE',reason:null,result:result.items,notificationCount:notificationCount(result.items),...push}});return 'DONE';
  });}
  async failure(a:Actor,claim:{id:string;leaseToken:string},permanent=false){return this.scope(a,async(tx,a)=>{const now=new Date(),row=await tx.workerJob.findFirst({where:{id:claim.id,workspaceId:a.wid}});if(!row||!ownsLease(row,claim.leaseToken,now))return 'STALE';const f=failedAttempt(row.attempts,now,row.expiresAt,permanent);await tx.workerJob.update({where:{id:row.id},data:{status:f.status,availableAt:f.availableAt,reason:f.reason,leaseToken:null,leaseUntil:null,...(f.status==='DEAD'?{message:null}:{})}});return f.status;});}
  async tick(a:Actor){const claim=await this.claim(a);if(!claim)return 'IDLE';try{return await this.process(a,claim);}catch(err){const permanent=(err instanceof ContractError||err instanceof IdentityError)&&[400,413,422].includes(err.status);return this.failure(a,claim,permanent);}}

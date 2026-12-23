@@ -1,6 +1,6 @@
 {
   "name": "zalo-auto-tutor-platform",
-  "version": "0.15.0-rc.1",
+  "version": "0.15.0-rc.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,6 +16,9 @@
     "backend:test": "npm --prefix apps/api test",
     "mobile:init": "node scripts/init-mobile.mjs",
     "worker:start": "npm --prefix apps/api run worker:start",
-    "test:g15": "node --experimental-strip-types --test tests/g15-connection.test.mjs tests/g15-pilot.test.mjs"
+    "test:g15": "node --experimental-strip-types --test tests/g15-connection.test.mjs tests/g15-pilot.test.mjs",
+    "test:g1534": "node scripts/test-g1534.mjs",
+    "test:g154:tls": "node scripts/test-g154-tls.mjs",
+    "staging:web": "node apps/customer-web/staging.mjs"
   }
 }

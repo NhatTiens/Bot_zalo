@@ -1,0 +1,8 @@
+{
+  "name": "@zalo-auto-tutor/personal-local",
+  "version": "0.15.7",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22.13.0 <23"},
+  "dependencies": {"zca-js":"2.4.0"}
+}

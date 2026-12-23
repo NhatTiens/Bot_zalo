@@ -12,7 +12,7 @@ export function openapi(app:INestApplication){
   const document=SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('Zalo Auto Tutor – Foundation').setVersion(metadata.version).setDescription('G15 controlled inbound pilot RC; not production-ready.').addBearerAuth({type:'http',scheme:'bearer'}).build());
   return document;
 }
-export async function createApp(){
+export async function createApp({shutdownHooks=true}:{shutdownHooks?:boolean}={}){
   const config=readConfig(process.env);
   const app=await NestFactory.create(AppModule,{logger:false,bodyParser:false,abortOnError:false});
   app.use((req:Request,res:Response,next:NextFunction)=>{
@@ -21,7 +21,7 @@ export async function createApp(){
     next();
   });
   app.use(helmet());
-  app.use(express.json({limit:'64kb',strict:true,inflate:false,verify:(req,_res,buf)=>{if(req.url?.split('?')[0]==='/api/v1/integrations/zalo/webhook')(req as Request & {rawBody?:Buffer}).rawBody=Buffer.from(buf);}}));
+  app.use(express.json({limit:'64kb',strict:true,inflate:false,verify:(req,_res,buf)=>{if(['/api/v1/integrations/zalo/webhook','/api/v1/integrations/zalo/oa/webhook'].includes(req.url?.split('?')[0]??''))(req as Request & {rawBody?:Buffer}).rawBody=Buffer.from(buf);}}));
   app.use((err:unknown,_req:Request,res:Response,next:NextFunction)=>{
     const type=(err as {type?:string}|null)?.type;
     if(type==='entity.parse.failed'||type==='entity.too.large') {const status=type==='entity.too.large'?413:400;res.status(status).json(errorBody(status,String(res.getHeader('X-Request-Id'))));return;}
@@ -32,6 +32,6 @@ export async function createApp(){
   app.useGlobalFilters(new SafeErrorFilter());
   app.useGlobalPipes(new ValidationPipe({whitelist:true,forbidNonWhitelisted:true,transform:false,disableErrorMessages:true}));
   if(config.docsEnabled) SwaggerModule.setup('docs',app,openapi(app),{ui:false,raw:['json']});
-  app.enableShutdownHooks();
+  if(shutdownHooks)app.enableShutdownHooks();
   await app.init();return app;
 }

@@ -31,3 +31,6 @@ Actual local environment: Node 22.24.0 for Node regression, API and PostgreSQL; 
 
 ## Windows checkout hotfix
 The owner's Windows log after applying the original G15 patch showed 410/422 passing, with 12 fixture failures in G13B2/G14A. Both actual mismatched hashes were reproduced exactly by converting the corresponding frozen LF files to CRLF. The hotfix preserves every pinned digest and historical payload checksum, canonicalizes only CRLF before hashing the frozen text baselines, pins LF for these fixture paths in Git, and adds a Windows runner to offline CI. Re-ran all 422 tests under Node 22 with all frozen baselines deliberately converted to CRLF: 422 PASS, 0 FAIL. The actual Windows retry remains for the owner.
+
+## G15.3 / G15.4 follow-up
+Owner subsequently reported all eight Windows Internal Pilot steps PASS. See [RC.2 reliability and private staging verification](../G15.3/VERIFICATION.md); the full Docker encrypted restore and external gates still require separate evidence.

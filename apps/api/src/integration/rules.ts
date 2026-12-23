@@ -5,7 +5,7 @@ const denied=()=>new ContractError(403,'INTEGRATION_DENIED','Integration denied'
 const unavailable=()=>new ContractError(503,'INTEGRATION_UNAVAILABLE','Integration unavailable');
 export type Env=Record<string,string|undefined>;
 export function zaloConfig(env:Env){
- if(env.ZALO_WEBHOOK_ENABLED!=='true')return null;
+ if(env.G154_STAGING==='true'||env.ZALO_WEBHOOK_ENABLED!=='true')return null;
  // A local operator must separately attest provider authorization outside synthetic tests.
  // This is a deployment interlock, not verification of provider permissions.
  if(env.APP_ENV!=='test'&&env.G15_GMF_AUTHORIZED!=='true')return null;
@@ -32,7 +32,7 @@ export function signedZalo(raw:Buffer,signature:unknown,cfg:NonNullable<ReturnTy
 }
 export function deviceInput(raw:unknown){const b=fields(raw,['token','platform','consent']);const token=text(b.token,20,4096);if(!/^[A-Za-z0-9_:.\-]+$/.test(token)||!['ANDROID','IOS'].includes(String(b.platform))||b.consent!==true)throw invalid();return {token,platform:b.platform as 'ANDROID'|'IOS',hash:createHash('sha256').update(token).digest('hex')};}
 export function pushKey(env:Env){const k=env.PUSH_TOKEN_KEY;if(!k||! /^[a-f0-9]{64}$/i.test(k))throw unavailable();return k;}
-export function pushEnabled(env:Env){return env.PUSH_ENABLED==='true'&&env.APP_ENV!=='test';}
+export function pushEnabled(env:Env){return env.G154_STAGING!=='true'&&env.PUSH_ENABLED==='true'&&env.APP_ENV!=='test';}
 export type Account={project_id:string;client_email:string;private_key:string};
 export function accountInput(raw:unknown):Account{const x=raw as Partial<Account>|null;if(!x||typeof x.project_id!=='string'||! /^[a-z][a-z0-9-]{4,62}$/.test(x.project_id)||typeof x.client_email!=='string'||! /^[^\s@]+@[^\s@]+\.gserviceaccount\.com$/.test(x.client_email)||typeof x.private_key!=='string'||x.private_key.length>16000||!x.private_key.startsWith('-----BEGIN PRIVATE KEY-----'))throw unavailable();return {project_id:x.project_id,client_email:x.client_email,private_key:x.private_key};}
 const TOKEN_URL='https://oauth2.googleapis.com/token';

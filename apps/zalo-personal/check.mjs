@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {groupKey,selectText} from './source.mjs';
+import {Zalo,GroupMessage,UserMessage,ThreadType,LoginQRCallbackEventType as event} from 'zca-js';
+const pkg=JSON.parse(readFileSync(new URL('./node_modules/zca-js/package.json',import.meta.url)));
+assert.equal(pkg.version,'2.4.0');
+assert.equal(ThreadType.Group,1);
+assert.equal(typeof Zalo.prototype.loginQR,'function');
+assert.equal(typeof Zalo.prototype.login,'function');
+assert.equal(event.QRCodeGenerated,0);
+assert.equal(event.GotLoginInfo,4);
+const owner='1001',group='9234567890123456789',now=Date.now(),allowed=new Set([groupKey(owner,group)]);
+const body={idTo:group,uidFrom:'777',msgId:'42',ts:String(now),content:'Toán 11'};
+const pick=event=>selectText(event,owner,allowed,now,now);
+assert.equal(pick(new GroupMessage(owner,{...body})).message,body.content);
+assert.equal(pick(new GroupMessage(owner,{...body,uidFrom:'0'})),null);
+assert.equal(pick(new UserMessage(owner,{...body})),null);
+console.log('G15.7 SDK import OK (offline)');

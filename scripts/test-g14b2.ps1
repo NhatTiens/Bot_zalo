@@ -12,7 +12,7 @@ Run 'powershell' $prior
 if(-not(Test-Path 'apps/api/package-lock.json')){throw 'Restore verified API lockfile before DB test.'}
 if(-not(Test-Path 'apps/api/node_modules/pg/package.json')){Run 'npm.cmd' @('--prefix','apps/api','ci')}
 $dirs=@(Get-ChildItem 'apps/api/prisma/migrations' -Directory|Sort-Object Name)
-if($dirs.Count -ne 16 -or $dirs[-1].Name -ne '20261210150000_billing_sandbox'){throw 'G14B1 baseline required'}
+if(-not (($dirs.Count -eq 16 -and $dirs[-1].Name -eq '20261210150000_billing_sandbox') -or ($dirs.Count -eq 17 -and $dirs[-1].Name -eq '20261217150000_oa_direct'))){throw 'G14B1 baseline required'}
 $project='tutor-g14b2-test-'+[guid]::NewGuid().ToString('N').Substring(0,12)
 $env:POSTGRES_PASSWORD=[guid]::NewGuid().ToString('N');$env:TUTOR_APP_PASSWORD=[guid]::NewGuid().ToString('N');$env:DB_NAME='tutor_test';$env:DB_PORT=[string]$DbPort
 $pw=[guid]::NewGuid().ToString('N');$env:G14B2_DB_URL="postgresql://tutor_billing_admin:${pw}@127.0.0.1:${DbPort}/tutor_test";$env:MIGRATION_DATABASE_URL="postgresql://tutor_migrator:$($env:POSTGRES_PASSWORD)@127.0.0.1:${DbPort}/tutor_test";$env:G14B2_PORT=[string]$AdminPort

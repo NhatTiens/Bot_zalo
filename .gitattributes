@@ -3,3 +3,6 @@ scripts/fixtures/installer-baselines/** text eol=lf
 
 # Versioned installer manifests and payloads are byte-exact (including binary assets).
 updates/** -text
+
+# PostgreSQL init and Linux CI scripts are executed in Linux containers even on Windows.
+infrastructure/**/*.sh text eol=lf

@@ -57,3 +57,9 @@ Owner explicitly reports G7 all PASS, including checklist; independent runtime l
 - G15.1: integrated baseline, frozen historical installer fixtures, full offline suite, actual synthetic PostgreSQL/manual/GMF smoke and backend tests.
 - G15.2: conditional inbound authorization interlock, redacted per-workspace status, worker queue monitoring and one-event manual input in Web. Existing parser, matching, drafts and inbox are reused. GMF configuration or history does not verify live provider delivery.
 - G15 acceptance: browser synthetic, admin DB, concurrent replay, outage/recovery, independent production/security/device/beta gates. See [acceptance matrix](G15/README.md). G16 is blocked until owner signs off on remaining deployment and beta gates; release candidate does not mean all external gates are complete.
+
+## G15.3 / G15.4 — 0.15.0-rc.2
+Owner reports G15.2 Windows pilot steps 1–8 PASS (synthetic only). Implemented the next two engineering slices: [G15.3 reliability/recovery](G15.3/README.md) and [G15.4 private HTTPS staging/security](G15.4/README.md). Run the combined disposable Windows/Linux rehearsal before closing them. Production hostname, independent security review, real provider and true device gates remain open.
+- G15.5 (proposed next): officially authorized OA/GMF inbound provider trial; distinct reviewed HTTPS ingress, no live connection until owner rights/scope are verified.
+- G15.6: [official Zalo Bot Platform local consent RC](G15.6/README.md), separate from G15.5 OA; live private/group acceptance pending. Closed beta and real mobile device acceptance remain separate release gates.
+- G16 remains blocked on external release gates.

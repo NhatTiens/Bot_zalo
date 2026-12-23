@@ -1,4 +1,4 @@
-name: G15 pilot verification
+name: G15.3–G15.4 pilot verification
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -115,4 +115,6 @@ jobs:
         with:
           node-version: '22'
       - run: npm --prefix apps/api ci
-      - run: bash infrastructure/test-g15-recovery.sh
+      - run: npm --prefix apps/api run generate
+      - run: npm --prefix apps/api run build
+      - run: node scripts/test-g1534.mjs

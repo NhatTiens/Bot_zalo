@@ -7,7 +7,7 @@ Run 'node' @('--test','tests/g15-connection.test.mjs')
 if(Get-NetTCPConnection -State Listen -LocalPort $DbPort -ErrorAction SilentlyContinue){throw 'Test port already in use'}
 if(-not(Test-Path 'apps/api/package-lock.json')){throw 'Restore verified API lockfile first'}
 $dirs=@(Get-ChildItem 'apps/api/prisma/migrations' -Directory|Sort-Object Name)
-if($dirs.Count -ne 16 -or $dirs[-1].Name -ne '20261210150000_billing_sandbox'){throw 'Expected 16-migration G14B1+ baseline'}
+if($dirs.Count -ne 17 -or $dirs[-1].Name -ne '20261217150000_oa_direct'){throw 'Expected 17-migration G15.5 baseline'}
 $project='tutor-g151-test-'+[guid]::NewGuid().ToString('N').Substring(0,12)
 $env:POSTGRES_PASSWORD=[guid]::NewGuid().ToString('N');$env:TUTOR_APP_PASSWORD=[guid]::NewGuid().ToString('N');$env:DB_NAME='tutor_test';$env:DB_PORT=[string]$DbPort
 $env:APP_ENV='test';$env:EXTERNAL_ACTIONS='false';$env:ZALO_WEBHOOK_ENABLED='false';$env:PUSH_ENABLED='false';$env:HOST='127.0.0.1';$env:DOCS_ENABLED='false';$env:G151_DISPOSABLE='true'

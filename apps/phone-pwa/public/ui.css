@@ -1,0 +1,399 @@
+:root {
+  font:
+    16px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color: #133c35;
+  background: #f4f7f5;
+  --accent: #086856;
+  --muted: #506b65;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+header {
+  background: #103f36;
+  color: #fff;
+  padding-top: env(safe-area-inset-top);
+}
+header div,
+main {
+  max-width: 640px;
+  margin: auto;
+  padding: 20px;
+}
+header div,
+footer,
+.split {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+header b {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  color: white;
+  margin-right: auto;
+}
+header span,
+.tag {
+  font-weight: 650;
+  font-size: 13px;
+  background: #25584d;
+  color: #cefae0;
+  border-radius: 30px;
+  padding: 5px 12px;
+}
+main {
+  padding-bottom: calc(30px + env(safe-area-inset-bottom));
+}
+#notice {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+#notice.bad {
+  background: #fff0df;
+  padding: 14px;
+  border-radius: 14px;
+  color: #8e3b18;
+}
+#view,
+article,
+section,
+label {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+}
+section,
+article,
+a {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid #d8e5df;
+  padding: 20px;
+  box-shadow: 0 5px 12px #103f3605;
+}
+article {
+  gap: 20px;
+}
+h1 {
+  font-size: 28px;
+  line-height: 1.17;
+  letter-spacing: -0.85px;
+}
+h2 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+p,
+small {
+  color: var(--muted);
+}
+small {
+  font-size: 14px;
+}
+button,
+input {
+  font: inherit;
+  min-height: 48px;
+  border-radius: 13px;
+  width: 100%;
+  padding: 10px 12px;
+}
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-weight: 650;
+}
+button:disabled {
+  opacity: 0.6;
+}
+input {
+  color: #103f36;
+  border: 1px solid #a1c6b8;
+  letter-spacing: 4px;
+  font-size: 22px;
+  text-align: center;
+}
+label {
+  font-size: 14px;
+  font-weight: 600;
+  gap: 7px;
+}
+footer {
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+footer button,
+.back {
+  width: auto;
+  background: transparent;
+  color: var(--accent);
+  padding: 8px 4px;
+  text-align: left;
+}
+#unlink {
+  color: #983a27;
+}
+a {
+  display: grid;
+  gap: 9px;
+  text-decoration: none;
+  color: inherit;
+}
+.tag {
+  background: #e0f6ec;
+  color: #125d4e;
+}
+.hot {
+  background: #fff0ca;
+  color: #835100;
+}
+.price {
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+}
+dl {
+  margin: 0;
+}
+dl div {
+  display: grid;
+  grid-template-columns: 40% 60%;
+  border-top: 1px solid #e2ebe8;
+  padding: 12px 0;
+}
+dt {
+  color: var(--muted);
+}
+dd {
+  margin: 0;
+  font-weight: 600;
+}
+a:active {
+  background: #edf9f2;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #df9124;
+  outline-offset: 2px;
+}
+.split {
+  flex-wrap: wrap;
+}
+
+/* Mobile navigation stays clear of the iPhone home indicator. */
+main {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 640px);
+  background: #fff;
+  box-shadow: 0 -6px 28px #103f3610;
+  border-top: 1px solid #cdded7;
+  z-index: 5;
+  padding: 7px 3px calc(7px + env(safe-area-inset-bottom));
+}
+nav a {
+  border: 0;
+  box-shadow: none;
+  text-align: center;
+  gap: 4px;
+  justify-items: center;
+  padding: 6px 0;
+  background: none;
+  font-size: clamp(11px, 3vw, 13px);
+  font-weight: 650;
+  color: #567069;
+  border-radius: 12px;
+}
+nav svg {
+  width: 23px;
+  height: 23px;
+  stroke: currentColor;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+nav [aria-current] {
+  color: #005945;
+  background: #dcf5eb;
+}
+.panel,
+.columns,
+.choices,
+.counters,
+.quick {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.panel {
+  overflow-wrap: anywhere;
+}
+.columns,
+.quick {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.quick {
+  background: #e0eee8;
+  padding: 4px;
+  gap: 4px;
+  border-radius: 15px;
+}
+.quick a {
+  box-shadow: none;
+  background: transparent;
+  border: none;
+  padding: 11px 3px;
+  font-weight: 650;
+  text-align: center;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.quick a.chosen {
+  background: #fff;
+  box-shadow: 0 1px 4px #103f3615;
+}
+.panel input,
+.panel select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #abc9bf;
+  background: #fff;
+  border-radius: 12px;
+  letter-spacing: normal;
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  color: #103f36;
+  padding: 11px 9px;
+  min-height: 46px;
+}
+.check {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  padding: 7px;
+  gap: 5px;
+  border: 1px solid #d5e8df;
+  border-radius: 11px;
+  min-height: 44px;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.check:has(:checked) {
+  background: #e7f7ef;
+  border-color: #93c9b4;
+}
+.choices {
+  grid-template-columns: repeat(auto-fit, minmax(106px, 1fr));
+  gap: 6px;
+}
+.counters {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.counters div {
+  display: grid;
+  gap: 5px;
+  border-radius: 16px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #d8e5df;
+}
+.counters b {
+  font-size: 24px;
+}
+.arrow {
+  font-size: 24px;
+  line-height: 1;
+  width: 48px;
+}
+.star,
+.outline {
+  background: #e0f4eb;
+  color: #085444;
+}
+.star[aria-pressed='true'],
+.REVIEW {
+  background: #fff1ca;
+  color: #78500a;
+}
+.danger {
+  background: #983c29;
+}
+.hero {
+  background: #124e41;
+  gap: 6px;
+}
+.hero :is(small, h2, p) {
+  color: #edfff5;
+}
+.REJECTED,
+.reason,
+.alert {
+  color: #863e25;
+  background: #ffede3;
+}
+.reason,
+.alert {
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 10px 0;
+}
+.panel > details {
+  border: 1px solid #d8e5df;
+  border-radius: 18px;
+  background: white;
+  padding: 10px 16px;
+}
+.panel > details[open] {
+  padding-bottom: 16px;
+}
+.panel > details[open] summary {
+  margin-bottom: 8px;
+}
+@media (max-width: 370px) {
+  main {
+    padding-inline: 12px;
+  }
+  section,
+  article {
+    padding: 14px;
+  }
+}
+
+section details textarea{font:inherit;width:100%;max-width:100%;border:1px solid currentColor;color:inherit;background:transparent;border-radius:12px;padding:10px;resize:vertical;box-sizing:border-box}section details button{margin-top:8px}

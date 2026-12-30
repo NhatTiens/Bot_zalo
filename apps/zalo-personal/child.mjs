@@ -1,7 +1,10 @@
+import {sender} from './intake.mjs';
 import {runProvider} from './provider.mjs';
 import * as vault from './vault.mjs';
 if(!process.send)process.exit(2);
-const emit=data=>{if(process.connected)process.send(data);};
+const emit=sender((data,done)=>{
+ if(process.connected)process.send(data,e=>{if(e)process.exit(1);else done?.()});
+});
 let ending=false;
 function fail(reason){
  if(ending)return;

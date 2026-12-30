@@ -1,0 +1,1 @@
+{"name":"@zalo-auto-tutor/local-ocr","private":true,"type":"module","version":"0.15.17","engines":{"node":">=22.13 <23"},"dependencies":{"@tesseract.js-data/vie":"1.0.0","jpeg-js":"0.4.4","pngjs":"7.0.0","tesseract.js":"6.0.1"}}

@@ -9,7 +9,7 @@ const phases={
  GROUP_LOAD_FAILED:'Không tải được danh sách nhóm. Hãy kết nối lại.',LISTENER_FAILED:'Không thể mở luồng nhận tin. Kiểm tra phiên Zalo Web.',
  PROVIDER_ERROR:'Kết nối Zalo gián đoạn. Thử kết nối lại.',SDK_UNAVAILABLE:'Thiếu thư viện kết nối. Khởi động lại không dùng -SkipInstall.'
 };
-const warnings={VAULT_ERROR:'Không lưu được phiên Windows. Bạn có thể cần quét lại.',NETWORK:'Đang kiểm tra lại kết nối mạng.',
+const warnings={PHONE_STORAGE_ERROR:'Không ghi được dữ liệu điện thoại. Kiểm tra dung lượng và khởi động lại.',VAULT_ERROR:'Không lưu được phiên Windows. Bạn có thể cần quét lại.',NETWORK:'Đang kiểm tra lại kết nối mạng.',
  OVERFLOW:'Quá nhiều tin đồng thời. Một số tin đã bị bỏ qua.',PROCESSING_FAILED:'Có tin chưa xử lý được. Kiểm tra bộ lọc và giới hạn 1.000 bản ghi.'};
 const fold=s=>s.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
 export async function personalPanel({api,el,block,money,active}){
@@ -116,7 +116,7 @@ export async function personalPanel({api,el,block,money,active}){
    });
    controls.append(permission);
   }
-  if(s.demo&&s.phase==='WATCHING')controls.append(btn('Thử lớp 350k',()=>post('sample')),btn('Thử lớp 100k',()=>post('low')));
+  if(s.demo&&s.phase==='WATCHING')controls.append(btn('Thử lớp 350k',()=>post('sample')),btn('Thử lớp 100k',()=>post('low')),...(s.storage?[btn('Thử AI 6 lớp',()=>post('batch1514')),btn('Thử tin 3 lớp',()=>post('batch159')),btn('Thử 5 lớp nâng cao',()=>post('batch1510')),btn('Tạo lớp mới G15.11',()=>post('fresh1511')),btn('Đăng lại lớp G15.11',()=>post('repeat1511'))]:[]));
  }
  function update(s){
   storage(s);
@@ -138,9 +138,10 @@ export async function personalPanel({api,el,block,money,active}){
    const metric=el('div');metric.append(el('small',name),el('strong',String(val)));stats.append(metric);
   }
   if(!s.alerts.length)feed.append(el('p','Chưa có lớp phù hợp trong phiên này.','pg-hint'));
+  if(s.ranking&&s.alerts.length)feed.append(el('p','Tối đa 25 lớp gần nhất · Ưu tiên nguồn đã chọn, sau đó '+({NET:'thực nhận theo giờ cao',NEAR:'đường đi ngắn',FEE:'phí thấp'})[s.ranking],'pg-hint'));
   for(const item of s.alerts){
-   const row=el('div'),offer=[item.code,item.subject,item.pay?money(item.pay)+'/buổi':null].filter(Boolean).join(' · ');
-   row.append(el('strong',offer),el('span',s.items.find(g=>g.key===item.group)?.name||'Nhóm đã chọn'),el('time',new Date(item.at).toLocaleTimeString('vi-VN')));
+   const row=el('div'),offer=[item.code,[item.subject,item.grade].filter(Boolean).join(' '),Number.isInteger(item.score)?item.score+'/100':null,item.pay?money(item.pay)+'/buổi':null,Number.isInteger(item.net)?'Còn '+money(item.net)+'/buổi':null].filter(Boolean).join(' · ');
+   row.append(el('strong',offer),el('span',(item.rank?.preferred?'Ưu tiên · ':'')+(s.items.find(g=>g.key===item.group)?.name||'Nhóm đã chọn')),el('time',new Date(item.at).toLocaleTimeString('vi-VN')));
    feed.append(row);
    if(notify&&item.seq>lastAlert&&s.enabled&&s.phase==='WATCHING'){
     try{new Notification(s.demo?'Lớp mẫu phù hợp':'Lớp gia sư phù hợp',{body:offer,tag:item.id});}catch{error(Error('Trình duyệt không hiển thị được thông báo.'));}

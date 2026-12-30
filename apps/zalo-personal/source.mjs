@@ -29,7 +29,7 @@ export async function loadGroups(api,owner){
  return {items:items.sort((a,b)=>a.name.localeCompare(b.name,'vi')),missing:list.length-items.length};
 }
 // Filter by thread before looking at text. No SDK objects or private IDs cross IPC.
-export function selectText(event,owner,selected,from,now=Date.now()){
+export function identityOf(event,owner,selected,from,now=Date.now()){
  if(!id(owner)||event?.type!==1||event.isSelf!==false||!id(event.threadId))return null;
  const group=groupKey(owner,event.threadId);
  if(!selected.has(group))return null;
@@ -38,6 +38,12 @@ export function selectText(event,owner,selected,from,now=Date.now()){
  if(!/^\d{10}(?:\d{3})?$/.test(String(m.ts)))return null;
  const stamp=Number(m.ts)*(String(m.ts).length===10?1000:1);
  if(!Number.isSafeInteger(from)||stamp<Math.max(from,now-300000)||stamp>now+30000)return null;
+ return {group,sender:'pu:'+hash('sender',owner,m.uidFrom),eventId:hash('event',owner,event.threadId,m.msgId)};
+}
+export function selectText(event,owner,selected,from,now=Date.now()){
+ const source=identityOf(event,owner,selected,from,now);
+ if(!source)return null;
+ const m=event.data;
  if(typeof m.content!=='string'||m.content.length>12000||m.content.includes('\0')||!m.content.trim())return null;
- return {group,sender:'pu:'+hash('sender',owner,m.uidFrom),eventId:hash('event',owner,event.threadId,m.msgId),message:m.content};
+ return {...source,message:m.content};
 }

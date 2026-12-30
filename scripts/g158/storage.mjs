@@ -20,7 +20,7 @@ export function derive(s,purpose){
  validate(s,s.mode);
  return Buffer.from(hkdfSync('sha256',Buffer.from(s.seed,'hex'),'AutoTutor/G158/v1/'+s.mode,purpose,32)).toString('hex');
 }
-function atomic(path,data){
+export function atomic(path,data){
  const tmp=path+'.'+slotId()+'.tmp';
  try{
   const fd=openSync(tmp,'wx',0o600);

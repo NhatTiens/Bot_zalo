@@ -1,3 +1,4 @@
+import {photoSource,readPhoto} from './photo.mjs';
 import {loadGroups,selectText,validSelection,ownerTag} from './source.mjs';
 // The SDK handles the QR exchange. Never forward session data or SDK errors.
 export async function runProvider({client,events,remember,resume,vault,emit,listen,fail}){
@@ -6,7 +7,13 @@ export async function runProvider({client,events,remember,resume,vault,emit,list
   if(resume){
    phase='SESSION_EXPIRED';
    if(!remember||!(stored=vault.readVault()))throw Error();
-   api=await client.login(stored.session);
+   try{api=await client.login(stored.session)}
+   catch(e){
+    // Only explicit network failures qualify for a bounded retry. Unknown
+    // login errors still require the owner to check the session manually.
+    if(['ENETUNREACH','ENOTFOUND','EAI_AGAIN','ETIMEDOUT','ECONNRESET','EHOSTUNREACH','UND_ERR_CONNECT_TIMEOUT'].includes(e?.code??e?.cause?.code))phase='DISCONNECTED';
+    throw Error();
+   }
    ownSession=stored.session;
   }else{
    api=await client.loginQR({},event=>{
@@ -35,23 +42,39 @@ export async function runProvider({client,events,remember,resume,vault,emit,list
   };
   if(!resume)save([]);
   phase='LISTENER_FAILED';
-  const stream=api.listener;
+  let ticket=null,loading=null;
+ function stopImages(){ticket=null;loading?.abort();loading=null}
+ const stream=api.listener;
   stream.on('message',event=>{
    if(!connected||!selected.size)return;
    const input=selectText(event,owner,selected,from);
-   if(input)emit({kind:'text',epoch,input});
+   if(input){emit({kind:'text',epoch,input});return}
+   if(!ticket)return;
+   const source=photoSource(event,owner,selected,from);
+   if(!source)return;
+   if(loading){emit({kind:'photoError',ticket,epoch});return}
+   const ctl=loading=new AbortController(),current=ticket;
+   readPhoto(source.url,ctl.signal).then(bytes=>{
+    if(connected&&ticket===current)emit({kind:'photo',epoch,ticket,input:source.identity,image:bytes.toString('base64')});
+   }).catch(()=>{if(ticket===current)emit({kind:'photoError',ticket,epoch})}).finally(()=>{if(loading===ctl)loading=null});
+
   });
   stream.on('connected',()=>{
    connected=true;from=Date.now();
    if(selected.size)emit({kind:'online',epoch});
   });
-  stream.on('disconnected',()=>{connected=false;emit({kind:'offline'});});
+  stream.on('disconnected',()=>{stopImages();connected=false;emit({kind:'offline'});});
   stream.on('closed',()=>fail('DISCONNECTED'));
   stream.on('error',()=>emit({kind:'networkError'}));
   listen(command=>{
-   if(command.kind==='pause'){selected.clear();epoch=0;return;}
+   if(command.kind==='ocr'){
+    if(command.epoch!==epoch)return;
+    stopImages();if(connected&&typeof command.ticket==='string'&&selected.size)ticket=command.ticket;
+    return;
+   }
+   if(command.kind==='pause'){stopImages();selected.clear();epoch=0;return;}
    if(command.kind!=='watch'||!validSelection(command.groups,items))return;
-   selected=new Set(command.groups);epoch=command.epoch;from=Date.now();
+   stopImages();selected=new Set(command.groups);epoch=command.epoch;from=Date.now();
    save(command.groups);
    if(!started){
     started=true;

@@ -8,6 +8,7 @@ import {WorkerService} from './worker.service';
 export class WorkerController {
  constructor(private readonly service:WorkerService,private readonly identity:IdentityService){}
  private auth(r:Request){this.identity.limit(r.socket.remoteAddress??'unknown','protected');return r.headers.authorization;}
+ @Get('operations') operations(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.service.operations(this.auth(r),w);}
  @Get('control') get(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.service.get(this.auth(r),w);}
  @Put('control') set(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Headers('if-match') v:string|undefined,@Body() b:unknown){return this.service.set(this.auth(r),w,b,v);}
  @Post('jobs') enqueue(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.enqueue(this.auth(r),w,b);}

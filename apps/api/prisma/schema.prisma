@@ -53,6 +53,9 @@ model Workspace {
   calendarReservations CalendarReservation[]
  financeCloses FinanceClose[]
   botConfig BotConfig?
+  learning BotLearning?
+  directory BotDirectory?
+  planner BotPlanner?
   botDecisions BotDecision[]
   applications TutorApplication[]
   workerControl WorkerControl?
@@ -396,6 +399,28 @@ model BotConfig {
   workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
   @@map("bot_configs")
 }
+model BotPlanner {
+  workspaceId String @id @map("workspace_id") @db.Uuid
+  version Int @default(1)
+  state Json @default("{}")
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+  @@map("bot_planner")
+}
+model BotDirectory {
+  workspaceId String @id @map("workspace_id") @db.Uuid
+  version Int @default(1)
+  entries Json @default("[]")
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+  @@map("bot_directory")
+}
+model BotLearning {
+  workspaceId String @id @map("workspace_id") @db.Uuid
+  enabled Boolean @default(false)
+  version Int @default(1)
+  votes Json @default("[]")
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
+  @@map("bot_learning")
+}
 model BotDecision {
   id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   workspaceId String @map("workspace_id") @db.Uuid
@@ -405,8 +430,19 @@ model BotDecision {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Restrict)
   @@unique([workspaceId,fingerprint])
-  @@index([workspaceId,id])
+  riskNotes BotRiskNote[]
+  @@unique([workspaceId,id],map:"bot_decision_workspace_pair")
+  @@index([workspaceId,createdAt(sort:Desc),id(sort:Desc)],map:"bot_decision_recent")
   @@map("bot_decisions")
+}
+
+model BotRiskNote {
+  workspaceId String @map("workspace_id") @db.Uuid
+  decisionId String @map("decision_id") @db.Uuid
+  signal String
+  decision BotDecision @relation(fields:[workspaceId,decisionId], references:[workspaceId,id],onDelete:Cascade,onUpdate:NoAction)
+  @@id([workspaceId,decisionId,signal])
+  @@map("bot_risk_notes")
 }
 
 model TutorApplication {
@@ -475,6 +511,7 @@ model WorkerJob {
  @@index([workspaceId,status,availableAt])
  @@index([workspaceId,id])
  @@index([workspaceId,pushState,pushAt],map:"worker_jobs_push_idx")
+ @@index([workspaceId,createdAt],map:"worker_jobs_dashboard")
  @@map("worker_jobs")
 }
 

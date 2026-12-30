@@ -1,3 +1,5 @@
+import {indexDirectory,combined,type Origin} from '../bot/directory';
+import {compareOffers,offerRank} from '../bot/matching';
 import {Injectable} from '@nestjs/common';
 import {Prisma} from '@prisma/client';
 import {randomUUID,createHash} from 'node:crypto';
@@ -5,7 +7,7 @@ import {requireSubscription,subscriptionAllowed} from '../subscription/access';
 import {IdentityService} from '../auth/identity.service';
 import {PrismaService} from '../database/prisma.service';
 import {globalWorkerAllowed,requireGlobalWorker} from '../database/worker-gate';
-import {personalRuntime,personalCommand,preparePersonal,type Input as PersonalInput,type PersonalBridge} from '../integration/personal';
+import {personalRuntime,personalCommand,inspectPersonal,type Input as PersonalInput,type PersonalBridge} from '../integration/personal';
 import {BotService} from '../bot/bot.service';
 import {page,uuid,IdentityError} from '../auth/security';
 import {assertVersion,ContractError} from '../foundation/contracts';
@@ -39,9 +41,11 @@ export class WorkerService {
   if(w?.kind!=='PERSONAL'||w.status!=='ACTIVE'||w.ownerUserId!==a.uid||m?.status!=='ACTIVE'||m.role!=='OWNER')throw missing();return fn(tx,a);
  },{maxWait:2000,timeout:5000});}
  private async ctl(tx:Tx,wid:string){return tx.workerControl.findUnique({where:{workspaceId:wid}});}
- private async gate(tx:Tx,wid:string){const control=await this.ctl(tx,wid),{settings}=await this.bot.config(tx,wid);return {enabled:!!control?.enabled&&settings.enabled&&await globalWorkerAllowed(tx)&&await subscriptionAllowed(tx,wid,'TUTOR_WORKER'),settings};}
+ private async gate(tx:Tx,wid:string){const control=await this.ctl(tx,wid),{settings,version}=await this.bot.config(tx,wid);return {control,version,enabled:!!control?.enabled&&settings.enabled&&await globalWorkerAllowed(tx)&&await subscriptionAllowed(tx,wid,'TUTOR_WORKER'),settings};}
  get(h:unknown,w:unknown){return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const r=await this.ctl(tx,a.wid),{settings}=await this.bot.config(tx,a.wid);return {enabled:r?.enabled??false,version:r?.version??1,heartbeatAt:r?.heartbeatAt??null,botEnabled:settings.enabled,globalPaused:!await globalWorkerAllowed(tx),capabilities};});}
- set(h:unknown,w:unknown,raw:unknown,v:string|undefined){const enabled=controlInput(raw);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const old=await this.ctl(tx,a.wid);assertVersion(v,old?.version??1);if(enabled)await requireGlobalWorker(tx);if(enabled)await requireSubscription(tx,a.wid,'TUTOR_WORKER');const row=await tx.workerControl.upsert({where:{workspaceId:a.wid},create:{workspaceId:a.wid,enabled,version:2},update:{enabled,version:{increment:1}}});await this.audit(tx,a,enabled?'WORKER_ENABLED':'WORKER_STOPPED',row.id);return {enabled:row.enabled,version:row.version,capabilities};});}
+ set(h:unknown,w:unknown,raw:unknown,v:string|undefined){const enabled=controlInput(raw);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const old=await this.ctl(tx,a.wid);assertVersion(v,old?.version??1);if(enabled)await requireGlobalWorker(tx);if(enabled)await requireSubscription(tx,a.wid,'TUTOR_WORKER');const row=await tx.workerControl.upsert({where:{workspaceId:a.wid},create:{workspaceId:a.wid,enabled,version:2},update:{enabled,version:{increment:1}}});await this.audit(tx,a,enabled?'WORKER_ENABLED':'WORKER_STOPPED',row.id);
+ if(!enabled){const link=this.personalFor(a);if(link?.storage)link.disconnect()}
+ return {enabled:row.enabled,version:row.version,capabilities};});}
  private async enqueueInScope(tx:Tx,a:Actor,b:ReturnType<typeof ingress>){const old=await tx.workerJob.findUnique({where:{workspaceId_fingerprint:{workspaceId:a.wid,fingerprint:b.fingerprint}}});if(old){checkDuplicate(old.digest,b.digest);return {id:old.id,status:old.status,duplicate:true,externalActions:false};}await requireSubscription(tx,a.wid,'TUTOR_WORKER');const gate=await this.gate(tx,a.wid);if(!gate.enabled)throw stopped();if(!gate.settings.groups.includes(b.group)||(gate.settings.senders.length&&!gate.settings.senders.includes(b.sender)))throw new ContractError(403,'SOURCE_NOT_ALLOWED','Source is not allowed');if(await tx.workerJob.count({where:{workspaceId:a.wid}})>=MAX_JOBS)throw new ContractError(422,'QUEUE_LIMIT','Queue history limit reached');const now=new Date(),row=await tx.workerJob.create({data:{workspaceId:a.wid,fingerprint:b.fingerprint,digest:b.digest,sourceKind:b.source,sourceGroup:b.group,sourceSender:b.sender,message:b.message,availableAt:now,expiresAt:new Date(now.getTime()+JOB_TTL_MS)}});await this.audit(tx,a,b.source==='ZALO_GMF'?'ZALO_EVENT_QUEUED':b.source==='ZALO_OA_DIRECT'?'ZALO_OA_DIRECT_QUEUED':b.source==='ZALO_BOT_PLATFORM'?'ZALO_BOT_PLATFORM_QUEUED':'MANUAL_EVENT_QUEUED',row.id);return {id:row.id,status:row.status,duplicate:false,externalActions:false};}
  enqueue(h:unknown,w:unknown,raw:unknown){const b=ingress(raw);return this.identity.withPersonalWorkspace(h,w,(tx,a)=>this.enqueueInScope(tx,a,b));}
  enqueueZalo(a:Actor,raw:unknown){const b=ingress(raw,'ZALO_GMF');return this.scope(a,(tx,a)=>this.enqueueInScope(tx,a,b));}
@@ -58,15 +62,62 @@ export class WorkerService {
   this.personal={owner:a,bridge,demo};
   bridge.bind((input,active)=>this.personalEvent(a,input,active,demo));
  }
+ // Internal only. Recheck the same owner, source and listener epoch at each dispatch.
+ // Internal calls only. No HTTP route, personal credential or bearer crosses this boundary.
+ mobileTask<T>(actor:Actor,guard:()=>void,task:(tx:Tx,a:Actor,bot:BotService)=>Promise<T>){
+  if(!this.personalFor(actor)?.storage)throw missing();
+  return this.scope(actor,async(tx,a)=>{
+   guard();
+   const result=await task(tx,a,this.bot);
+   guard();
+   return result;
+  });
+ }
+ phoneState(actor:Actor){
+  return this.mobileTask(actor,()=>{},async(tx,a)=>{
+   const gate=await this.gate(tx,a.wid),ctl=gate.control;
+   return {enabled:gate.enabled,bot:gate.settings.enabled,worker:!!ctl?.enabled,hb:ctl?.heartbeatAt?.getTime()??0,
+    configVersion:gate.version,controlVersion:ctl?.version??0,groups:gate.settings.groups};
+  });
+ }
+ async phoneAllowed(a:Actor,source:{epoch:number;group:string;sender:string;configVersion:number;controlVersion:number;bookVersion?:number}|null){
+  const current=()=>{
+   const bridge=this.personalFor(a);
+   if(!bridge?.storage)return false;
+   const snap=bridge.snapshot();
+   return !source||(snap.phase==='WATCHING'&&source.epoch===snap.epoch&&snap.selected.includes(source.group));
+  };
+  if(!current())return false;
+  const ok=await this.scope(a,async(tx,a)=>{
+   const gate=await this.gate(tx,a.wid),ctl=gate.control;
+   if(source?.bookVersion!==undefined&&source.bookVersion!==(await this.bot.directory(tx,a.wid)).version)return false;
+   const age=Date.now()-(ctl?.heartbeatAt?.getTime()??0);
+   return gate.enabled&&age>=-5000&&age<60000&&(!source||(gate.version===source.configVersion&&ctl?.version===source.controlVersion&&gate.settings.groups.includes(source.group)&&
+    (!gate.settings.senders.length||gate.settings.senders.includes(source.sender))));
+  });
+  return ok&&current();
+ }
+ operations(h:unknown,w:unknown){
+  return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{
+   const link=this.personalFor(a);
+   if(!link?.storage||!link.operations)throw missing();
+   const g=await this.gate(tx,a.wid);
+   return {enabled:g.enabled,worker:!!g.control?.enabled,bot:g.settings.enabled,
+    heartbeat:g.control?.heartbeatAt??null,metrics:link.operations()};
+  });
+ }
  personalView(h:unknown,w:unknown){
   return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{
    const bridge=this.personalFor(a);if(!bridge)throw missing();
-   const gate=await this.gate(tx,a.wid),state=bridge.snapshot(),ctl=await this.ctl(tx,a.wid);
+   const gate=await this.gate(tx,a.wid),state=bridge.snapshot(),ctl=gate.control;
    const heartbeat=ctl?.heartbeatAt?.getTime()??0;
    const enabled=gate.enabled&&Date.now()-heartbeat<60000&&state.selected.every(k=>gate.settings.groups.includes(k));
    if(!bridge.storage)return {...state,enabled};
    const where={workspaceId:a.wid};
-   return {...state,enabled,storage:{...bridge.storage(),groups:gate.settings.groups.length,
+   const pref=gate.settings.advanced;
+   const ranked=pref?.enabled&&state.alerts?{alerts:[...state.alerts].sort((a,b)=>
+    a.rank&&b.rank?compareOffers(a.rank,b.rank,pref.ranking):Number(!!b.rank)-Number(!!a.rank)),ranking:pref.ranking}:{};
+   return {...state,...ranked,enabled,storage:{...bridge.storage(),groups:gate.settings.groups.length,
     worker:!!ctl?.enabled,bot:gate.settings.enabled,globalPaused:!await globalWorkerAllowed(tx),
     decisions:await tx.botDecision.count({where}),jobs:await tx.workerJob.count({where})}};
   });
@@ -100,39 +151,47 @@ export class WorkerService {
    case 'pause': bridge.pause();break;
    case 'disconnect': bridge.disconnect();break;
    case 'forget': bridge.forget();break;
-   case 'sample':case 'low':if(!state.demo||!bridge.simulate(action))throw stopped();break;
+   case 'sample':case 'low':case 'batch159':case 'batch1510':case 'batch1514':case 'fresh1511':case 'repeat1511':if(!state.demo||!bridge.simulate(action))throw stopped();break;
   }
   return {accepted:true};
  }
  private async personalEvent(a:Actor,input:PersonalInput,active:()=>boolean,demo:boolean){
   const skip={state:'SKIPPED' as const,matches:[]};
   if(!active()||!this.personalFor(a))return skip;
-  const b=preparePersonal(input,demo);if(!b)return skip;
+  const durable=!!this.personalFor(a)?.storage;
+  const parseStart=performance.now();
+  const prepared=inspectPersonal(input,demo,durable);
+  this.personalFor(a)?.parsed?.(performance.now()-parseStart);
+  if(!prepared)return skip;
+  const {event:b,parsed}=prepared;
   return this.scope(a,async(tx,a)=>{
-   const gate=await this.gate(tx,a.wid),ctl=await this.ctl(tx,a.wid);
+   const gate=await this.gate(tx,a.wid),ctl=gate.control;
    if(!active()||!gate.enabled||!gate.settings.groups.includes(b.group)||
     (gate.settings.senders.length&&!gate.settings.senders.includes(b.sender))||
     !ctl?.heartbeatAt||Date.now()-ctl.heartbeatAt.getTime()>60000)return skip;
-   const existing=await tx.workerJob.findUnique({where:{workspaceId_fingerprint:{workspaceId:a.wid,fingerprint:b.fingerprint}}});
+   const existing=await tx.workerJob.findUnique({where:{workspaceId_fingerprint:{workspaceId:a.wid,fingerprint:b.fingerprint}},select:{digest:true}});
    if(existing){checkDuplicate(existing.digest,b.digest);return {state:'DUPLICATE' as const,matches:[]};}
    // G15.8 personal events are committed terminal-only. They do not occupy queue capacity.
-   const durable=!!this.personalFor(a)?.storage;
    if(!durable&&await tx.workerJob.count({where:{workspaceId:a.wid}})>=MAX_JOBS)throw stopped();
-   const result=await this.bot.recordInScope(tx,a,{message:b.message,group:b.group,sender:b.sender},durable);
+   const book=await this.bot.directory(tx,a.wid);
+   const rows:{id:string;details:Prisma.JsonValue}[]=[];
+   const result=await this.bot.recordInScope(tx,a,{message:b.message,group:b.group,sender:b.sender},durable,
+    input.ocr?'OCR_GROUP':undefined,{settings:gate.settings,version:gate.version,parsed,book,onMatch:(id,details)=>rows.push({id,details})});
    const now=new Date();
-   const job=await tx.workerJob.create({data:{workspaceId:a.wid,fingerprint:b.fingerprint,digest:b.digest,
+   const job=await tx.workerJob.create({select:{id:true},data:{workspaceId:a.wid,fingerprint:b.fingerprint,digest:b.digest,
     sourceKind:b.source,sourceGroup:b.group,sourceSender:b.sender,message:null,attempts:1,status:'DONE',
     availableAt:now,expiresAt:new Date(now.getTime()+JOB_TTL_MS),result:result.items,
     notificationCount:notificationCount(result.items),pushState:'NONE'}});
    await this.audit(tx,a,'PERSONAL_LISTING_CHECKED',job.id);
-   const matched=result.items.filter(x=>x.status==='MATCHED'&&!x.duplicate).map(x=>x.id);
-   const rows=matched.length?await tx.botDecision.findMany({where:{workspaceId:a.wid,id:{in:matched}},select:{id:true,details:true}}):[];
+   // Reuse the inserted rows in decision order. They are consumed only after the transaction commits.
+   const lookup=indexDirectory(book);
    const matches=rows.map(row=>{
-    const d=row.details as {code:string|null;subject:string|null;decision:{perSession?:number}};
-    return {id:row.id,code:d.code,subject:d.subject,pay:d.decision.perSession??null};
+    const d=row.details as {code:string|null;subject:string|null;analysis?:{score:number;grade:number|null;fee?:number|null;mode?:string};decision:{perSession?:number;schedule?:unknown};advanced?:Parameters<typeof offerRank>[0]};
+    const preferred=combined(lookup(d as Origin))==='PREFER';
+    return {schedule:d.decision.schedule,mode:d.analysis?.mode,fee:d.analysis?.fee,id:row.id,code:d.code,subject:d.subject,pay:d.decision.perSession??null,score:d.analysis?.score??null,grade:d.analysis?.grade??null,...(d.advanced?{net:d.advanced.income.net,rank:{...offerRank(d.advanced,d.analysis?.fee??null),...(preferred?{preferred:true}:{})}}:preferred?{rank:{preferred:true,net:null,netHourly:null,km:null,monthly:null,fee:d.analysis?.fee??null}}:{})};
    });
    if(!active()||!this.personalFor(a)||!await globalWorkerAllowed(tx))throw stopped();
-   return {state:result.items.every(x=>x.duplicate)?'DUPLICATE' as const:'DONE' as const,matches};
+   return {state:result.items.every(x=>x.duplicate)?'DUPLICATE' as const:'DONE' as const,matches,bookVersion:result.bookVersion,configVersion:gate.version,controlVersion:ctl.version};
   });
  }
  private oaPollBusy=false;
@@ -259,7 +318,21 @@ export class WorkerService {
 
  list(h:unknown,w:unknown,l:unknown,c:unknown,inbox=false){const p=page(l,c);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const rows=this.personalFor(a)?.storage?
   await tx.workerJob.findMany({where:{workspaceId:a.wid,...(inbox?{notificationCount:{gt:0}}:{})},select,orderBy:[{createdAt:'desc'},{id:'desc'}],...(p.cursor?{cursor:{id:p.cursor},skip:1}:{}),take:p.limit+1}):
-  await tx.workerJob.findMany({where:{workspaceId:a.wid,...(inbox?{notificationCount:{gt:0}}:{}),...(p.cursor?{id:{gt:p.cursor}}:{})},select,orderBy:{id:'asc'},take:p.limit+1});const items=rows.slice(0,p.limit);return {items,nextCursor:rows.length>p.limit?items.at(-1)!.id:null,externalActions:false};});}
+  await tx.workerJob.findMany({where:{workspaceId:a.wid,...(inbox?{notificationCount:{gt:0}}:{}),...(p.cursor?{id:{gt:p.cursor}}:{})},select,orderBy:{id:'asc'},take:p.limit+1});
+  const items=rows.slice(0,p.limit);
+  const nextCursor=rows.length>p.limit?items.at(-1)!.id:null;
+  if(!inbox||!this.personalFor(a)?.storage)return {items,nextCursor,externalActions:false};
+  // Join one page in the current RLS scope. No raw text and no N+1 queries.
+  const ids=items.map(job=>Array.isArray(job.result)?job.result.flatMap(value=>{
+   if(!value||typeof value!=='object'||Array.isArray(value)||value.duplicate!==false||
+    (value.status!=='MATCHED'&&value.status!=='REVIEW')||typeof value.id!=='string')return [];
+   return [value.id];
+  }):[]);
+  const decisions=await tx.botDecision.findMany({where:{workspaceId:a.wid,id:{in:ids.flat()}},select:{id:true,details:true}});
+  const safety=process.env.G158_PERSISTENT==='true'&&decisions.length?await this.bot.screenInScope(tx,a.wid,decisions.map(x=>x.id)):null;
+  const byId=new Map(decisions.map(row=>[row.id,process.env.G158_PERSISTENT==='true'&&row.details&&typeof row.details==='object'&&!Array.isArray(row.details)?{...row.details,quickId:row.id,...(safety?{risk:safety(row.details,row.id)}:{})}:row.details]));
+  return {items:items.map((item,i)=>({...item,summaries:ids[i]!.map(id=>byId.get(id)).filter(Boolean)})),nextCursor,externalActions:false};
+ });}
  read(h:unknown,w:unknown,raw:unknown){const id=uuid(raw);return this.identity.withPersonalWorkspace(h,w,async(tx,a)=>{const row=await tx.workerJob.findFirst({where:{id,workspaceId:a.wid,notificationCount:{gt:0}}});if(!row)throw missing();if(!row.readAt)await tx.workerJob.update({where:{id},data:{readAt:new Date()}});return {accepted:true};});}
  async claim(a:Actor){return this.scope(a,async(tx,a)=>{const now=new Date(),ctl=await this.ctl(tx,a.wid);if(!ctl)return null;
   await tx.workerControl.update({where:{id:ctl.id},data:{heartbeatAt:now}});

@@ -48,11 +48,26 @@ export async function localDocker(){
  check(os.toString().trim()==='linux','LINUX_CONTAINERS_REQUIRED');
  await command('docker',['compose','version'],env,'DOCKER_COMPOSE_UNAVAILABLE');
 }
-export function dockerDriver(port,{temporary=false}={}){
+// Retry only a Docker bind failure. Keep the same labelled volume and the same credentials.
+export async function startBound(port,auto,webPort,up,down){
+ const candidates=[...new Set(auto?[port,15482,25482,35482,45482,55482]:[port])].filter(p=>p!==webPort);
+ for(const [i,candidate] of candidates.entries()){
+  try{
+   await up(candidate);
+   return candidate;
+  }catch(e){
+   if(!(e instanceof LocalError)||e.message!=='DB_PORT_IN_USE_OR_RESERVED'||i+1===candidates.length)throw e;
+   await down();
+  }
+ }
+ throw new LocalError('INVALID_PORT');
+}
+export function dockerDriver(port,{temporary=false,auto=false,webPort=3088}={}){
  const created=new Set();
  return {
   async open(s,id,create){
-   const project='tutor-g158-'+id,volume=project+'-data',cfg=urls(s,id,port);
+   const project='tutor-g158-'+id,volume=project+'-data';
+   let cfg=urls(s,id,port);
    const env={...cleanEnv(),POSTGRES_PASSWORD:cfg.migrator,TUTOR_APP_PASSWORD:cfg.app,G158_DB_PORT:String(port),G158_VOLUME:volume};
    const docker=(args,code,input,timeout)=>command('docker',args,env,code,input,timeout);
    const compose=(args,code)=>docker(['compose','--env-file','infrastructure/.env.example','-f','infrastructure/compose.g158.yaml','-p',project,...args],code,undefined,300000);
@@ -71,7 +86,13 @@ export function dockerDriver(port,{temporary=false}={}){
    await verify();
    const close=()=>compose(['down','--timeout','12'],'DB_SHUTDOWN_FAILED');
    try{
-    await compose(['up','-d','--wait','db'],'DB_START_FAILED');
+    const chosen=await startBound(port,auto,webPort,async candidate=>{
+     env.G158_DB_PORT=String(candidate);
+     await compose(['up','-d','--wait','db'],'DB_START_FAILED');
+    },close);
+    if(port!==chosen)console.log('G15.10 DB using alternate local port '+chosen);
+    port=chosen;
+    cfg=urls(s,id,port);
     const cid=(await compose(['ps','-q','db'],'DB_CONTAINER_MISSING')).toString().trim();
     check(/^[a-f0-9]{12,64}$/.test(cid),'INVALID_CONTAINER');
     const info=JSON.parse((await docker(['inspect','--type','container',cid],'DB_INSPECT_FAILED')).toString())[0];

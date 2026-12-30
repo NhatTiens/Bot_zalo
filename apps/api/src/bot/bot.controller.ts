@@ -13,6 +13,17 @@ export class BotController {
  @Post('stop') stop(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.service.stop(this.auth(r),w);}
  @Post('simulate') simulate(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.simulate(this.auth(r),w,b);}
  @Post('history') record(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.record(this.auth(r),w,b);}
+ @Post('alerts') alertExamples(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.alertExamples(this.auth(r),w,b);}
+ @Get('alerts') alerts(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.service.alerts(this.auth(r),w);}
+ @Post('analytics') analytics(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.analytics(this.auth(r),w,b);}
+ @Get('planner') planner(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.service.planner(this.auth(r),w);}
+ @Post('planner') plan(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.planner(this.auth(r),w,b);}
+ @Get('sources') sources(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.service.sources(this.auth(r),w);}
+ @Post('sources') setSources(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.sources(this.auth(r),w,b);}
+ @Post('quick') quick(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.quick(this.auth(r),w,b);}
+ @Post('checked') checked(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.checkedImage(this.auth(r),w,b);}
+ @Get('learning') learning(@Req() r:Request,@Headers('x-workspace-id') w:unknown){return this.service.learning(this.auth(r),w);}
+ @Post('learning') learn(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.learn(this.auth(r),w,b);}
  @Get('history') history(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Query('limit') l:unknown,@Query('cursor') c:unknown){return this.service.history(this.auth(r),w,l,c);}
  @Post('draft') draft(@Req() r:Request,@Headers('x-workspace-id') w:unknown,@Body() b:unknown){return this.service.createDraft(this.auth(r),w,b);}
 }

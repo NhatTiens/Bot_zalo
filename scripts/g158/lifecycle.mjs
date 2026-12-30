@@ -1,3 +1,4 @@
+import {forgetPhone} from '../../apps/phone-pwa/store.mjs';
 import {check,fresh,slotId,backups,readBackup} from './storage.mjs';
 import {checkRuntime,initialize,identity,migrate,quarantine,requireEmpty} from './database.mjs';
 
@@ -24,6 +25,7 @@ export function lifecycle({root,mode,store,driver}){
    await checkRuntime(db);
   }finally{await db.close();}
   // A crash anywhere before this atomic rename leaves the original profile active.
+  forgetPhone(root);
   store.save({...s,active:id,previous:s.active});
  }
  return {
@@ -48,6 +50,7 @@ export function lifecycle({root,mode,store,driver}){
   async rollback(){
    const s=required();check(s.previous,'NO_PREVIOUS_VOLUME');
    await existing(s,s.previous,async({db})=>quarantine(db));
+   forgetPhone(root);
    store.save({...s,active:s.previous,previous:s.active});
   },
   async reset(password){
@@ -55,6 +58,7 @@ export function lifecycle({root,mode,store,driver}){
    const s=required();
    await existing(s,s.active,async({db,copies})=>{
     await copies.run(true);
+    forgetPhone(root);
     await quarantine(db,{resetPassword:password});
    });
   }

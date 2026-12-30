@@ -1,4 +1,4 @@
-# G15.24. Use Windows PowerShell in a local interactive session.
+# G15.25. Use Windows PowerShell in a local interactive session.
 [CmdletBinding()]
 param(
  [string]$ManagedRun,
@@ -66,6 +66,8 @@ function Read-G158PrivateText([string]$Prompt){
 $root=Join-Path $env:LOCALAPPDATA "AutoTutor\G158\$mode"
 [void][IO.Directory]::CreateDirectory($root)
 $guard=$null
+$previousCheck=$env:CHECKPOINT_DISABLE
+$env:CHECKPOINT_DISABLE='1'
 $secret=$null
 $encoded=$null
 Push-Location (Split-Path $PSScriptRoot -Parent)
@@ -82,7 +84,7 @@ try{
    if(-not (Test-Path -LiteralPath ".\apps\$dep\package.json")){throw 'Install dependencies interactively first.'}
   }
  }
- Write-Host "G15.24 / $mode / $action (G15.8 storage)"
+ Write-Host "G15.25 / $mode / $action (G15.8 storage)"
  if($action -eq 'start' -and $PersonalQR){
   Write-Warning 'Unofficial Zalo client. Account restrictions are possible. Only process authorized groups. Keep QR, sessions and recovery keys private.'
  }
@@ -116,7 +118,8 @@ try{
   Invoke-G158Tool 'npm.cmd' @('--prefix','apps/api','run','generate')
   Invoke-G158Tool 'npm.cmd' @('run','backend:build')
   if($TestOnly){
-   Invoke-G158Tool 'node' @('--experimental-strip-types','--test','tests/g157-personal.test.mjs','tests/g158-persistence.test.mjs','tests/g159-analysis.test.mjs','tests/g1510-advanced.test.mjs','tests/g1511-phone.test.mjs','tests/g1512-automation.test.mjs','tests/g1513-mobile.test.mjs','tests/g1514-local-ai.test.mjs','tests/g1515-ocr.test.mjs','tests/g1516-quick.test.mjs','tests/g1517-directory.test.mjs','tests/g1518-outcomes.test.mjs','tests/g1519-road.test.mjs','tests/g1520-optimizer.test.mjs','tests/g1521-safety.test.mjs','tests/g1522-analytics.test.mjs','tests/g1523-performance.test.mjs','tests/g1524-recovery.test.mjs')
+   Invoke-G158Tool 'node' @('scripts/g1525/suite.mjs')
+   Invoke-G158Tool 'node' @('--experimental-strip-types','scripts/g1525/calibration.mjs')
   }
  }
  if(($action -eq 'start' -and -not $exists) -or $action -eq 'reset'){
@@ -131,7 +134,11 @@ try{
  $remember=if($RememberSession){'yes'}else{'no'}
  $selectedPort=if($PSBoundParameters.ContainsKey('DbPort')){[string]$DbPort}else{'auto'}
  $params158=@('scripts/g158/cli.mjs',$mode,$action,$selectedPort,[string]$WebPort,$remember)
- if($SoakMinutes){$params158+=[string]$SoakMinutes}
+ if($SoakMinutes){
+  # Finish the full regression and release its OCR/SQL heap before measuring idle usage.
+  Invoke-G158Tool 'node' $params158
+  $params158+=[string]$SoakMinutes
+ }
  if($file){$params158+=$file}
  if($phoneOrigin){$params158+=$phoneOrigin}
  if($ManagedRun){$params158[0]='scripts/g158/supervisor.mjs';$params158+=$ManagedRun;$params158+=$ts.Source}
@@ -146,5 +153,6 @@ try{
  $secret=$null
  $encoded=$null
  if($guard){$guard.Dispose()}
+ $env:CHECKPOINT_DISABLE=$previousCheck
  Pop-Location
 }

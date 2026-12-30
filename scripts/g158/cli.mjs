@@ -29,19 +29,30 @@ async function main(){
  if(test){
   check(mode==='DEMO','DEMO_ONLY');
   await localDocker();
+  let result;
   const temp=mkdtempSync(join(tmpdir(),'AutoTutor-G158-test-'));
   try{
    const make=()=>lifecycle({driver,mode,root:temp,store:profile(temp,mode)});
-   await rehearsal(make,temp);
-   if(file){
+   if(!file){
+    await rehearsal(make,temp);
+    const {drill}=await import('../g1525/recovery.mjs');
+    const demo=mkdtempSync(join(temp,'recovery-'));
+    await drill(lifecycle({driver,mode,root:demo,store:profile(demo,mode)}),demo);
+   }else{
     const {soak}=await import('./soak.mjs');
     const lab=mkdtempSync(join(temp,'soak-'));
-    await soak(lifecycle({driver,mode,root:lab,store:profile(lab,mode)}),lab,+file,stop.signal);
+    result=await soak(lifecycle({driver,mode,root:lab,store:profile(lab,mode)}),lab,+file,stop.signal);
    }
   }finally{
    await driver.cleanTests();
    rmSync(temp,{recursive:true,force:true});
   }
+  check(!stop.signal.aborted,'TEST_STOPPED');
+  if(result){
+   console.log('G15.25 SOAK PASS '+JSON.stringify(result));
+   return;
+  }
+  console.log('G15.25 DATABASE, RESTORE, PRIVACY AND RECOVERY PASS');
   console.log('G15.8 PERSISTENCE TEST PASS (isolated, no Zalo login)');
   console.log('G15.9 ANALYSIS TEST PASS (isolated, no Zalo login)');
   console.log('G15.10 ADVANCED TEST PASS (isolated, no Zalo login)');
@@ -50,7 +61,8 @@ async function main(){
   console.log('G15.14 LOCAL AI TEST PASS (isolated Demo)');
   console.log('G15.18 + G15.19 + G15.20 TEST PASS (isolated Demo)');
   console.log('G15.21 + G15.22 TEST PASS (isolated Demo)');
-  console.log('G15.23 + G15.24 TEST PASS (isolated Demo)');return;
+  console.log('G15.23 + G15.24 TEST PASS (isolated Demo)');
+  console.log('G15.25 TEST PASS (isolated Demo)');return;
  }
  const root=join(process.env.LOCALAPPDATA,'AutoTutor','G158',mode);
  const store=profile(root,mode),s=store.load();
@@ -111,7 +123,9 @@ async function main(){
  }
  if(stop.signal.aborted)return;
  console.log('Backups: '+join(root,'backups'));
- await run.use(ctx=>serve(ctx,{port:+webPort,remember:remember==='yes',signal:stop.signal,phoneOptions,managed,tailExe,
+ const {currentRelease}=await import('../g1525/store.mjs');
+ const release=currentRelease();
+ await run.use(ctx=>serve(ctx,{release,port:+webPort,remember:remember==='yes',signal:stop.signal,phoneOptions,managed,tailExe,
   opsRoot:root,attempt:Number(restartAttempt||0),
   recover:reason=>{notify({kind:'recover',reason});stop.abort()},
   progress:()=>notify({kind:'pulse'}),
@@ -124,6 +138,6 @@ async function main(){
 main().catch(error=>{
  const code=error instanceof LocalError?error.message:error?.code==='EADDRINUSE'?'PORT_IN_USE':'CHECK_PROFILE_DATABASE_BUILD_AND_DISK';
  notify({kind:'failed',code});
- console.error('G15.24 BLOCKED: '+code);
+ console.error('G15.25 BLOCKED: '+code);
  process.exitCode=1;
 }).finally(()=>{if(supervised&&process.connected)process.disconnect()});

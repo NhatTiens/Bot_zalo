@@ -18,13 +18,13 @@ export function flags(mode,dbUrl,contactKey){
    'G155_OA_DIRECT_AUTHORIZED','G157_LOCAL_DISPOSABLE'].map(k=>[k,'false']))};
 }
 
-export async function serve({s,db,actor,copies},{port,remember=false,signal,onReady,phoneOptions,managed=false,tailExe,onListening,onClosed,opsRoot,attempt=0,progress=()=>{},recover}){
+export async function serve({s,db,actor,copies},{port,remember=false,signal,onReady,phoneOptions,managed=false,tailExe,onListening,onClosed,opsRoot,attempt=0,progress=()=>{},recover,onTiming,release}){
  const demo=s.mode==='DEMO';
  check(demo||process.platform==='win32','WINDOWS_REQUIRED');
  const config=flags(s.mode,db.runtimeUrl,derive(s,'guardian'));
  const old={...process.env};
  let phone,control,route;
- const ops=operations({root:opsRoot,managed,attempt,alert:kind=>phone?.hub.alert(kind)});
+ const ops=operations({root:opsRoot,managed,attempt,onTiming,alert:kind=>phone?.hub.alert(kind)});
  const schedule=backupSchedule(copies,ops);
  const bridge=createBridge({demo,observe:ops.observe,onManual:()=>{try{control?.clear()}catch{console.error('G15.12 CHECK_LOCAL_STORAGE')}},remember:!demo&&remember,onMatches:(items,source)=>phone?.enqueue(items,source)});
  const stop=new AbortController(),abort=()=>{stop.abort();control?.close()};
@@ -33,7 +33,7 @@ export async function serve({s,db,actor,copies},{port,remember=false,signal,onRe
  bridge.parsed=ms=>ops.observe('parse',ms);
  bridge.operations=()=>{
   const {phase,selected,received,matched,duplicates,skipped}=bridge.snapshot();
-  return {...ops.snapshot(),phase,groups:selected.length,received,matched,duplicates,skipped,
+  return {...ops.snapshot(),release:release?.()??null,phase,groups:selected.length,received,matched,duplicates,skipped,
     load:bridge.load(),backup:schedule.status(),phone:phone?.hub.counters()??null,monitor:control?.inspect()??null};
  };
  async function health(){
@@ -128,7 +128,7 @@ export async function serve({s,db,actor,copies},{port,remember=false,signal,onRe
   onListening?.();
   if(onReady){await onReady({base,actor,worker,phone});return;}
   if(phone)console.log('Phone PWA (private HTTPS): '+phoneOptions.origin);
-  console.log('G15.24 '+(demo?'DEMO':'PERSONAL QR')+' READY');
+  console.log('G15.25 '+(demo?'DEMO':'PERSONAL QR')+' READY');
   console.log('Web: '+base);console.log('Dashboard email: '+ownerEmail);
   console.log('Use your saved Dashboard password. Ctrl+C stops without deleting the database.');
   if(!signal?.aborted&&!stop.signal.aborted)await new Promise(resolve=>stop.signal.addEventListener('abort',resolve,{once:true}));

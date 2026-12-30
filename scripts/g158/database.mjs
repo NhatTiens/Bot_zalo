@@ -30,7 +30,7 @@ async function applied(c){
  return result.rowCount;
 }
 export async function migrate(db){
- await command(process.execPath,['apps/api/scripts/migrate.cjs'],{...cleanEnv(),MIGRATION_DATABASE_URL:db.adminUrl},'MIGRATION_FAILED');
+ await command(process.execPath,['apps/api/scripts/migrate.cjs'],{...cleanEnv(),CHECKPOINT_DISABLE:"1",PRISMA_HIDE_UPDATE_MESSAGE:"1",MIGRATION_DATABASE_URL:db.adminUrl},'MIGRATION_FAILED');
  check(await withDb(db,applied)===migrations.length,'MIGRATION_INCOMPLETE');
 }
 export async function initialize(db,s,password){

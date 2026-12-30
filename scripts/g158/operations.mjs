@@ -96,6 +96,7 @@ export function operations({
   cpu = process.cpuUsage,
   memory = process.memoryUsage,
   alert = () => {},
+  onTiming,
 } = {}) {
   const log = journal(root, clock);
   const started = mono(),
@@ -110,12 +111,16 @@ export function operations({
     risk = false,
     growth = null,
     lag = 0,
+    faultCount = 0,
+    memoryWarning = false,
+    backups = 0,
     errors = 0,
     overflows = 0,
     lastTick = null,
     delay = 1500;
   const errorsByKind = { WORKER: 0, API: 0 };
   function note(kind) {
+    if (kind === 'BACKUP_FAILED') faultCount++;
     const code = kind === 'WORKER' ? 'WORKER_DOWN' : kind;
     if (!log.add(code, 60000)) return;
     try {
@@ -129,12 +134,16 @@ export function operations({
     } else if (name === 'processingError') {
       errors++;
       note('PROCESSING');
-    } else timings[name]?.add(ms);
+    } else {
+      timings[name]?.add(ms);
+      onTiming?.(name, ms);
+    }
   }
   function health(kind, ok) {
     if (!Object.hasOwn(errorsByKind, kind)) return;
     const n = errorsByKind[kind];
     if (!ok) {
+      faultCount++;
       errorsByKind[kind]++;
       if (!n) log.add(kind + '_DOWN');
       if (n === 1)
@@ -172,7 +181,10 @@ export function operations({
     const low = (rows) => Math.min(...rows.map((x) => x.heap));
     growth = samples.length === 121 ? Math.round(low(samples.slice(-12)) - low(samples.slice(0, 12))) : null;
     risk = hot >= 3 || growth >= 64;
-    if (risk) note('MEMORY');
+    if (risk) {
+      memoryWarning = true;
+      note('MEMORY');
+    }
     if (lag > 2500) log.add('SLOW', 60000);
   }
   function snapshot() {
@@ -186,6 +198,9 @@ export function operations({
       growth,
       lastTick,
       failures: { ...errorsByKind },
+      faultCount,
+      memoryWarning,
+      backups,
       lag,
       delay,
       errors,
@@ -204,6 +219,7 @@ export function operations({
     note,
     log,
     failures: () => ({ ...errorsByKind }),
+    copied: () => backups++,
     pressured: () => hot >= 12,
     idle(result) {
       delay = result === 'IDLE' ? Math.min(delay * 2, 6000) : result === 'ERROR' ? 1500 : 250;
@@ -231,6 +247,7 @@ export function backupSchedule(copies, ops, clock = Date.now) {
           next = clock() + period;
           failures = 0;
           ops.log.add('BACKUP_OK');
+          ops.copied?.();
         },
         () => {
           next = clock() + Math.min(60, 2 ** Math.min(failures++, 6)) * 60000;
